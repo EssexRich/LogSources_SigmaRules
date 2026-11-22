@@ -1,0 +1,49 @@
+title: Windows Run Key Self Registration From User Writable Path
+id: 056d5a85-056d-456d-a56d-056d5a850000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1547.001
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/windows_run_key_self_registration_from_user_writable_path.yml
+author: splunk (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1547.001
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    # Original splunk detection logic
+    # `sysmon`
+    #     EventCode=13
+    #     registry_path = "*\\Microsoft\\Windows\\CurrentVersion\\Run*"
+    #     process_path IN ("*:\\Users\\*", "*:\\ProgramData\\*", "*:\\PerfLogs\\*")
+    #     NOT process_name IN (
+    #             "Amazon WorkDocs Companion.exe",
+    #             "Balto.exe",
+    #             "GoToForTeams.exe",
+    #             "IWDesktop.exe",
+    #             "JTTray.exe",
+    #             "Microsoft.SharePoint.exe",
+    #             "OfficeAtHandForTeams.exe",
+    #             "OneDrive.Sync.Service.exe",
+    #             "opera.exe",
+    #             "Print to Fax.exe",
+    #             "QSHelper.exe",
+    #             "RingCentralForTeams.exe",
+    #             "UniKeyNT.exe"
+    #         )
+    # 
+    #     | where lower(process_path)=lower(replace(registry_value_data,"[\x22\x27]",""))
+    # 
+    #     | stats count min(_time) as firstTime
+    #                   max(_time) as lastTime
+    #       by dest user process_guid process_id process_name process_path
+    #          registry_path registry_value_name registry_value_data
+    #          vendor_product
+    # 
+    #     | `security_content_ctime(firstTime)`
+    #     | `security_content_ctime(lastTime)`
+    #     | `windows_run_key_self_registration_from_user_writable_path_filter`
+  condition: selection
+level: medium

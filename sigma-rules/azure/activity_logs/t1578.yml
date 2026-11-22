@@ -1,11 +1,11 @@
-title: Azure Key Vault Modified
-id: 1a2fb2b3-1a2f-4a2f-aa2f-1a2fb2b30000
+title: Azure Compute Snapshot Created by Unusual Source ASN
+id: 14efa9df-14ef-44ef-a4ef-14efa9df0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1578
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/azure/impact_key_vault_modified_by_unusual_user.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/azure/defense_evasion_azure_compute_snapshot_created_by_unusual_identity.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-15
+date: 2026-11-22
 tags:
   - attack.t1578
 logsource:
@@ -14,8 +14,14 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # data_stream.dataset: "azure.activitylogs"
-    #     and azure.activitylogs.operation_name: MICROSOFT.KEYVAULT/VAULTS/*
-    #     and event.outcome:(Success or success)
+    # FROM logs-azure.activitylogs-* METADATA _id, _version, _index
+    # | WHERE event.dataset == "azure.activitylogs"
+    #     AND event.action == "MICROSOFT.COMPUTE/SNAPSHOTS/WRITE"
+    #     AND event.outcome == "success"
+    #     AND NOT COALESCE(source.as.organization.name, "none") IN
+    #         ("Google LLC", "Amazon.com, Inc.", "Microsoft Corporation", "GOOGLE-CLOUD-PLATFORM",
+    #          "MICROSOFT-CORP-MSN-AS-BLOCK", "AMAZON-AES", "AMAZON-02")
+    # | EVAL Esql.actor = COALESCE(user.name, azure.activitylogs.identity.authorization.evidence.principal_id)
+    # | KEEP _id, _version, _index, @timestamp, Esql.actor, cloud.account.id, azure.resource.name, source.as.organization.name, event.action
   condition: selection
 level: medium

@@ -1,0 +1,58 @@
+title: Windows Native Messaging Host Registered By User Writable Binary
+id: 1c1e18e3-1c1e-4c1e-ac1e-1c1e18e30000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1176
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/windows_native_messaging_host_registered_by_user_writable_binary.yml
+author: splunk (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1176
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    # Original splunk detection logic
+    # `sysmon` EventCode=13
+    #     registry_path IN (
+    #         "*\\Chrome\\NativeMessagingHosts\\*",
+    #         "*\\Edge\\NativeMessagingHosts\\*"
+    #     )
+    #     process_path IN (
+    #         "*:\\PerfLogs\\*",
+    #         "*:\\ProgramData\\*",
+    #         "*:\\Users\\*",
+    #         "*:\\Windows\\*"
+    #     )
+    #     NOT process_path IN (
+    #         "*:\\Windows\\Installer\\*",
+    #         "*:\\Windows\\System32\\msiexec.exe",
+    #         "*:\\Windows\\System32\\reg.exe",
+    #         "*:\\Windows\\SysWOW64\\msiexec.exe",
+    #         "*:\\Windows\\SysWOW64\\reg.exe"
+    #     )
+    #     NOT registry_path IN (
+    #         "*\\NativeMessagingHosts\\com.anthropic.claude_browser_extension\\*",
+    #         "*\\NativeMessagingHosts\\com.anthropic.claude_code_browser_extension\\*",
+    #         "*\\NativeMessagingHosts\\com.microsoft.onedrive.nucleus.auth.provider\\*",
+    #         "*\\NativeMessagingHosts\\com.soundresearch.contentclassifier\\*",
+    #         "*\\NativeMessagingHosts\\com.wps.anydocextension\\*",
+    #         "*\\NativeMessagingHosts\\com.wps.pdfextension\\*"
+    #     )
+    #     NOT user IN ("SYSTEM", "*\\SYSTEM")
+    # 
+    #     | regex process_path!="(?i)[\\\\/]+AppData[\\\\/]+Local[\\\\/]+(?:[^\\\\/]+[\\\\/]+){1,}[^\\\\/]+\\.\\w+$"
+    # 
+    #     | stats count min(_time) as firstTime
+    #                   max(_time) as lastTime
+    # 
+    #      by dest user process_guid process_id process_name process_path
+    #         registry_path registry_value_name registry_value_data
+    #         vendor_product
+    # 
+    #     | `security_content_ctime(firstTime)`
+    #     | `security_content_ctime(lastTime)`
+    #     | `windows_native_messaging_host_registered_by_user_writable_binary_filter`
+  condition: selection
+level: medium

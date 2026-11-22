@@ -1,11 +1,11 @@
-title: GCP Storage Bucket Configuration Modification
-id: 01b02e63-01b0-41b0-a1b0-01b02e630000
+title: GCP Compute Snapshot Created by Rare User
+id: 0e0bee51-0e0b-4e0b-ae0b-0e0bee510000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1578
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/gcp/defense_evasion_gcp_storage_bucket_configuration_modified.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/gcp/defense_evasion_gcp_compute_snapshot_created_by_rare_user.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-15
+date: 2026-11-22
 tags:
   - attack.t1578
 logsource:
@@ -14,6 +14,16 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # data_stream.dataset:gcp.audit and event.action:"storage.buckets.update" and event.outcome:success
+    # data_stream.dataset: "gcp.audit"
+    #     and event.action: (
+    #         *.compute.disks.createSnapshot or *.compute.regionDisks.createSnapshot or *.compute.snapshots.insert
+    #     )
+    #     and not event.outcome: "failure"
+    #     and cloud.project.id: *
+    #     and user.email: *
+    #     and not source.as.organization.name: (
+    #         "Google LLC" or "Amazon.com, Inc." or "Microsoft Corporation" or "GOOGLE-CLOUD-PLATFORM"
+    #         or "MICROSOFT-CORP-MSN-AS-BLOCK" or "AMAZON-AES" or "AMAZON-02"
+    #     )
   condition: selection
 level: medium

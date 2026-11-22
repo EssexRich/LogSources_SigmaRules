@@ -1,0 +1,29 @@
+title: GCP Compute Snapshot Created by Rare User
+id: 39c8d18e-39c8-49c8-a9c8-39c8d18e0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1578.001
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/gcp/defense_evasion_gcp_compute_snapshot_created_by_rare_user.toml
+author: elastic (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1578.001
+logsource:
+  product: gcp
+  service: audit
+detection:
+  selection:
+    # Original elastic detection logic
+    # data_stream.dataset: "gcp.audit"
+    #     and event.action: (
+    #         *.compute.disks.createSnapshot or *.compute.regionDisks.createSnapshot or *.compute.snapshots.insert
+    #     )
+    #     and not event.outcome: "failure"
+    #     and cloud.project.id: *
+    #     and user.email: *
+    #     and not source.as.organization.name: (
+    #         "Google LLC" or "Amazon.com, Inc." or "Microsoft Corporation" or "GOOGLE-CLOUD-PLATFORM"
+    #         or "MICROSOFT-CORP-MSN-AS-BLOCK" or "AMAZON-AES" or "AMAZON-02"
+    #     )
+  condition: selection
+level: medium

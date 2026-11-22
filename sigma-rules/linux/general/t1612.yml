@@ -1,0 +1,24 @@
+title: Container Image Built Inside a Container
+id: 45b44789-45b4-45b4-a5b4-45b447890000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1612
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/cloud_defend/defense_evasion_container_image_build_inside_a_container.toml
+author: elastic (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1612
+logsource:
+  product: linux
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # from logs-cloud_defend.process* metadata _id, _index, _version
+    # | where host.os.type == "linux" and event.type == "start" and event.action == "exec" and
+    #     container.id like "*" and
+    #     process.name in ("docker", "docker-buildx", "buildah", "buildctl", "img", "nerdctl") and
+    #     kql("""process.args: ("build" or "bud")""")
+    # | keep @timestamp, host.id, container.id, process.name, process.args, process.parent.name, process.parent.executable, user.id, _id, _index, _version
+  condition: selection
+level: medium

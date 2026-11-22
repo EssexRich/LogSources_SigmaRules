@@ -1,0 +1,27 @@
+title: Azure Compute Snapshot Created by Unusual Source ASN
+id: 5334053c-5334-4334-a334-5334053c0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1578.001
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/azure/defense_evasion_azure_compute_snapshot_created_by_unusual_identity.toml
+author: elastic (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1578.001
+logsource:
+  product: azure
+  service: activity_logs
+detection:
+  selection:
+    # Original elastic detection logic
+    # FROM logs-azure.activitylogs-* METADATA _id, _version, _index
+    # | WHERE event.dataset == "azure.activitylogs"
+    #     AND event.action == "MICROSOFT.COMPUTE/SNAPSHOTS/WRITE"
+    #     AND event.outcome == "success"
+    #     AND NOT COALESCE(source.as.organization.name, "none") IN
+    #         ("Google LLC", "Amazon.com, Inc.", "Microsoft Corporation", "GOOGLE-CLOUD-PLATFORM",
+    #          "MICROSOFT-CORP-MSN-AS-BLOCK", "AMAZON-AES", "AMAZON-02")
+    # | EVAL Esql.actor = COALESCE(user.name, azure.activitylogs.identity.authorization.evidence.principal_id)
+    # | KEEP _id, _version, _index, @timestamp, Esql.actor, cloud.account.id, azure.resource.name, source.as.organization.name, event.action
+  condition: selection
+level: medium

@@ -1,0 +1,21 @@
+title: Entra ID User Created or Deleted by Unusual UPN
+id: 668324de-6683-4683-a683-668324de0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1531
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/azure/persistence_entra_user_created_or_deleted_by_unusual_upn.toml
+author: elastic (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1531
+logsource:
+  product: azure
+  service: entra_id
+detection:
+  selection:
+    # Original elastic detection logic
+    # data_stream.dataset: "azure.auditlogs"
+    #     and event.action: ("Add user" or "Delete user")
+    #     and event.outcome: "success"
+  condition: selection
+level: medium

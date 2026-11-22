@@ -1,11 +1,11 @@
-title: AWS RDS DB Instance Restored
-id: 5055af97-5055-4055-a055-5055af970000
+title: AWS EC2 Instance Launched With User Data by Rare User
+id: 3acb6c97-3acb-4acb-aacb-3acb6c970000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1578.002
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/defense_evasion_rds_instance_restored.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/defense_evasion_ec2_instance_launched_with_user_data_by_rare_user.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-15
+date: 2026-11-22
 tags:
   - attack.t1578.002
 logsource:
@@ -15,8 +15,20 @@ detection:
   selection:
     # Original elastic detection logic
     # data_stream.dataset: "aws.cloudtrail"
-    #     and event.provider: "rds.amazonaws.com"
-    #     and event.action: ("RestoreDBInstanceFromDBSnapshot" or "RestoreDBInstanceFromS3")
+    #     and event.provider: "ec2.amazonaws.com"
+    #     and event.action: "RunInstances"
     #     and event.outcome: "success"
+    #     and source.ip: *
+    #     and cloud.account.id: *
+    #     and user.name: *
+    #     and aws.cloudtrail.request_parameters: *userData*
+    #     and source.as.organization.name: (
+    #         * and not (
+    #             "Google LLC" or "Amazon.com, Inc." or "Microsoft Corporation" or "GOOGLE-CLOUD-PLATFORM"
+    #             or "MICROSOFT-CORP-MSN-AS-BLOCK" or "AMAZON-AES" or "AMAZON-02"
+    #         )
+    #     )
+    #     and not aws.cloudtrail.user_identity.invoked_by: ("autoscaling.amazonaws.com" or "cloudformation.amazonaws.com")
+    #     and not user_agent.original: (*Terraform*)
   condition: selection
 level: medium

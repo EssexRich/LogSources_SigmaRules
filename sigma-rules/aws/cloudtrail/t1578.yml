@@ -1,11 +1,11 @@
-title: AWS EC2 Serial Console Access Enabled
-id: 781a887d-781a-481a-a81a-781a887d0000
+title: AWS EC2 EBS Snapshot Created by Rare User
+id: 063d702d-063d-463d-a63d-063d702d0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1578
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/defense_evasion_ec2_serial_console_access_enabled.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/defense_evasion_ec2_ebs_snapshot_created_by_rare_user.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-15
+date: 2026-11-22
 tags:
   - attack.t1578
 logsource:
@@ -16,7 +16,16 @@ detection:
     # Original elastic detection logic
     # data_stream.dataset: "aws.cloudtrail"
     #     and event.provider: "ec2.amazonaws.com"
-    #     and event.action: "EnableSerialConsoleAccess"
+    #     and event.action: ("CreateSnapshot" or "CreateSnapshots")
     #     and event.outcome: "success"
+    #     and source.ip: *
+    #     and not source.as.organization.name: (
+    #         "Google LLC" or "Amazon.com, Inc." or "Microsoft Corporation" or "GOOGLE-CLOUD-PLATFORM"
+    #         or "MICROSOFT-CORP-MSN-AS-BLOCK" or "AMAZON-AES" or "AMAZON-02"
+    #     )
+    #     and not aws.cloudtrail.user_identity.invoked_by: (
+    #         "backup.amazonaws.com" or "AWS Internal" or "dlm.amazonaws.com"
+    #         or "malware-protection.guardduty.amazonaws.com"
+    #     )
   condition: selection
 level: medium

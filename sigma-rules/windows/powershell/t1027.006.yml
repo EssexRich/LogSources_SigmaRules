@@ -1,0 +1,64 @@
+title: Windows PowerShell Script Block Browser Cache Access
+id: 1874f013-1874-4874-a874-1874f0130000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1027.006
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/windows_powershell_script_block_browser_cache_access.yml
+author: splunk (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1027.006
+logsource:
+  product: windows
+  service: powershell
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `powershell`
+    #     EventCode=4104
+    #     ScriptBlockText IN (
+    #         "*Copy-Item *",
+    #         "*gci *",
+    #         "*Get-ChildItem *",
+    #         "*Get-Content *",
+    #         "*ReadAllBytes*",
+    #         "*ReadAllText*",
+    #         "*ReadBytes*",
+    #         "*Select-String*",
+    #         "*WriteAllBytes*"
+    #     )
+    # 
+    #     ScriptBlockText IN (
+    #         "*Cache_Data*",
+    #         "*cache2*entries*"
+    #     )
+    # 
+    #     | eval script_block=lower(ScriptBlockText)
+    # 
+    #     | eval cache_family=case(
+    #         like(script_block, "%mozilla%firefox%profiles%") AND like(script_block, "%cache2%entries%"), "Firefox",
+    #         like(script_block, "%google%chrome%user data%") AND like(script_block, "%cache_data%"), "Chrome",
+    #         like(script_block, "%microsoft%edge%user data%") AND like(script_block, "%cache_data%"), "Edge",
+    #         like(script_block, "%bravesoftware%brave-browser%user data%") AND like(script_block, "%cache_data%"), "Brave",
+    #         like(script_block, "%user data%") AND like(script_block, "%cache_data%"), "Chromium"
+    #       )
+    # 
+    #     | where isnotnull(cache_family)
+    # 
+    #     | eval dest=coalesce(dest, Computer, dvc, host)
+    #     | eval user=coalesce(user, UserID, User)
+    # 
+    #     | stats count min(_time) as firstTime
+    #                   max(_time) as lastTime
+    #                   values(cache_family) as cache_family
+    #                   values(ScriptBlockText) as ScriptBlockText
+    #                   values(Path) as Path values(Guid) as Guid
+    # 
+    #       by dest user ScriptBlockId ProcessID signature signature_id
+    # 
+    #     | `security_content_ctime(firstTime)`
+    #     | `security_content_ctime(lastTime)`
+    #     | `windows_powershell_script_block_browser_cache_access_filter`
+  condition: selection
+level: medium

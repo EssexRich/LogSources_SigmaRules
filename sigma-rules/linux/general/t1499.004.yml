@@ -1,0 +1,22 @@
+title: Java HotSpot Fatal Error Log Created
+id: 7e29a331-7e29-4e29-ae29-7e29a3310000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1499.004
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/initial_access_java_hotspot_error_log_creation.toml
+author: elastic (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1499.004
+logsource:
+  product: linux
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # file where host.os.type in ("windows", "linux", "macos") and
+    #   event.type == "creation" and
+    #   process.name : "java*" and
+    #   file.name : "hs_err_pid*.log"
+  condition: selection
+level: medium

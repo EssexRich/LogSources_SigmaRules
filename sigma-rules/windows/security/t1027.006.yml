@@ -1,0 +1,81 @@
+title: Windows Non Browser Process Access Browser Cache Dir
+id: 5e83f997-5e83-4e83-ae83-5e83f9970000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1027.006
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/windows_non_browser_process_access_browser_cache_dir.yml
+author: splunk (via IncidentBuddy)
+date: 2026-11-22
+tags:
+  - attack.t1027.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `wineventlog_security`
+    #     EventCode=4663
+    #     ObjectType="File"
+    #     ObjectName IN (
+    #         "*\\Mozilla\\Firefox\\Profiles\\*\\cache2\\entries\\*",
+    #         "*\\User Data\\*\\Cache\\Cache_Data\\*"
+    #     )
+    #     NOT ProcessName IN (
+    #         "*:\\Program Files (x86)\\*",
+    #         "*:\\Program Files\\*",
+    #         "*:\\Users\\*\\AppData\\Local\\*",
+    #     )
+    #     NOT ProcessName IN (
+    #             "*\\360se.exe",
+    #             "*\\arc.exe",
+    #             "*\\atlas.exe",
+    #             "*\\avastbrowser.exe",
+    #             "*\\avgbrowser.exe",
+    #             "*\\blpbrowser.exe",
+    #             "*\\brave.exe",
+    #             "*\\braveupdate.exe",
+    #             "*\\browser.exe",
+    #             "*\\chrome.exe",
+    #             "*\\chromium.exe",
+    #             "*\\coccoc.exe",
+    #             "*\\comet.exe",
+    #             "*\\dragon.exe",
+    #             "*\\duckduckgo.exe",
+    #             "*\\firefox.exe",
+    #             "*\\ghost.exe",
+    #             "*\\iexplore.exe",
+    #             "*\\iridium.exe",
+    #             "*\\iron.exe",
+    #             "*\\maxthon.exe",
+    #             "*\\microsoftedge.exe",
+    #             "*\\microsoftedgeupdate.exe",
+    #             "*\\msedge.exe",
+    #             "*\\msedgewebview2.exe",
+    #             "*\\opera_autoupdate.exe",
+    #             "*\\opera.exe",
+    #             "*\\perplexity.exe",
+    #             "*\\rave.exe",
+    #             "*\\safari.exe",
+    #             "*\\shift.exe",
+    #             "*\\sidekick.exe",
+    #             "*\\thorium.exe",
+    #             "*\\torch.exe",
+    #             "*\\vivaldi.exe",
+    #             "*\\waterfox.exe",
+    #             "*\\wavebrowser.exe",
+    #             "*\\whale.exe",
+    #             "*\\zen.exe"
+    #         )
+    # 
+    #     | eval cache_path=lower(ObjectName)
+    # 
+    #     | eval cache_family=case(
+    #         like(cache_path, "%\\mozilla\\firefox\\profiles\\%\\cache2\\entries\\%"), "Firefox",
+    #         like(cache_path, "%\\google\\chrome\\user data\\%\\cache\\cache_data\\%"), "Chrome",
+    #         like(cache_path, "%\\microsoft\\edge\\user data\\%\\cache\\cache_data\\%"), "Edge",
+    #         like(cache_path, "%\\bravesoftware\\brave-browser\\user data
+    # ... [truncated]
+  condition: selection
+level: medium
