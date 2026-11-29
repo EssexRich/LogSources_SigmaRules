@@ -1,0 +1,32 @@
+title: Suspicious ASPX File Drop by Exchange
+id: 20e71395-20e7-40e7-a0e7-20e713950000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1505.003
+references:
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/file/file_event/file_event_win_exchange_webshell_drop.yml
+author: sigma (via IncidentBuddy)
+date: 2026-11-29
+tags:
+  - attack.t1505.003
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    # Original sigma detection logic
+    #     selection:
+    #         Image|endswith: '\w3wp.exe'
+    #         # Note: CommandLine is a custom field and is not available by default on Sysmon EID 11
+    #         CommandLine|contains: 'MSExchange'
+    #         TargetFilename|contains:
+    #             - 'FrontEnd\HttpProxy\'           # from GTSC and MSTI reports
+    #             - '\inetpub\wwwroot\aspnet_client\' # from GTSC report
+    #     selection_types:
+    #         TargetFilename|endswith:
+    #             - '.aspx'
+    #             - '.asp'
+    #             - '.ashx'
+    #     condition: all of selection*
+    # 
+  condition: selection
+level: medium

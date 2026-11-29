@@ -1,11 +1,11 @@
-title: Network Logon Provider Registry Modification
-id: 586880dd-5868-4868-a868-586880dd0000
+title: NetScaler Superuser Binding Followed by Authentication Control Removal
+id: 1298ff72-1298-4298-a298-1298ff720000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1556
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/windows/credential_access_persistence_network_logon_provider_modification.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/network/persistence_netscaler_superuser_binding_followed_by_authentication_control_removal.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-22
+date: 2026-11-29
 tags:
   - attack.t1556
 logsource:
@@ -14,24 +14,37 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # registry where host.os.type == "windows" and event.type == "change" and
-    #   registry.data.strings : "?*" and registry.value : "ProviderPath" and
-    #   registry.path : (
-    #     "HKLM\\SYSTEM\\*ControlSet*\\Services\\*\\NetworkProvider\\ProviderPath",
-    #     "\\REGISTRY\\MACHINE\\SYSTEM\\*ControlSet*\\Services\\*\\NetworkProvider\\ProviderPath"
-    #   ) and
-    #   /* Excluding default NetworkProviders RDPNP, LanmanWorkstation and webclient. */
-    #   not (
-    #     user.id : "S-1-5-18" and
-    #     registry.data.strings : (
-    #         "%SystemRoot%\\System32\\ntlanman.dll",
-    #         "%SystemRoot%\\System32\\drprov.dll",
-    #         "%SystemRoot%\\System32\\davclnt.dll",
-    #         "%SystemRoot%\\System32\\vmhgfs.dll",
-    #         "?:\\Program Files (x86)\\Citrix\\ICA Client\\x64\\pnsson.dll",
-    #         "?:\\Program Files\\Dell\\SARemediation\\agent\\DellMgmtNP.dll",
-    #         "?:\\Program Files (x86)\\CheckPoint\\Endpoint Connect\\\\epcgina.dll"
-    #     )
-    #   )
+    # sequence by observer.hostname, user.name, source.ip with maxspan=15m
+    #   [any where data_stream.dataset == "citrix_adc.log" and
+    #     citrix.name == "CMD_EXECUTED" and
+    #     citrix_adc.log.status in~ ("Success", "Done") and
+    #     (
+    #       process.command_line regex~ """(bind|.*[^a-z0-9_]bind) system user [^ ]+ superuser([ "].*)?""" or
+    #       citrix.detail regex~ """(bind|.*[^a-z0-9_]bind) system user [^ ]+ superuser([ "].*)?""" or
+    #       citrix_adc.log.message regex~ """(bind|.*[^a-z0-9_]bind) system user [^ ]+ superuser([ "].*)?"""
+    #     )]
+    #   [any where data_stream.dataset == "citrix_adc.log" and
+    #     citrix.name == "CMD_EXECUTED" and
+    #     citrix_adc.log.status in~ ("Success", "Done") and
+    #     (
+    #       process.command_line regex~ """(set|.*[^a-z0-9_]set) authentication epaaction .* -defaultepagroup no_auth([ "].*)?""" or
+    #       citrix.detail regex~ """(set|.*[^a-z0-9_]set) authentication epaaction .* -defaultepagroup no_auth([ "].*)?""" or
+    #       citrix_adc.log.message regex~ """(set|.*[^a-z0-9_]set) authentication epaaction .* -defaultepagroup no_auth([ "].*)?""" or
+    #       process.command_line like~ (
+    #         "unbind authentication vserver * -policy *",
+    #         "unbind authentication policylabel * -policyname *",
+    #         "unbind vpn vserver * -policy *"
+    #       ) or
+    #       citrix.detail like~ (
+    #         "*unbind authentication vserver * -policy *",
+    #         "*unbind authentication policylabel * -policyname *",
+    #         "*unbind vpn vserver * -policy *"
+    #       ) or
+    #       citrix_adc.log.message like~ (
+    #         "*unbind authentication vserver * -policy *",
+    #         "*unbind authentication policylabel * -policyname *",
+    #         "*unbind vpn vserver * -policy *"
+    #       )
+    #     )]
   condition: selection
 level: medium

@@ -1,0 +1,62 @@
+title: LLM-Driven Penetration Testing Framework User Agent
+id: 5a36bee4-5a36-4a36-aa36-5a36bee40000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1505.003
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/initial_access_llm_pentest_framework_user_agent.toml
+author: elastic (via IncidentBuddy)
+date: 2026-11-29
+tags:
+  - attack.t1505.003
+logsource:
+  product: azure
+  service: entra_id
+detection:
+  selection:
+    # Original elastic detection logic
+    # from
+    #     logs-aws.cloudtrail-*,
+    #     logs-aws.eks_audit-*,
+    #     logs-nginx.access-*,
+    #     logs-apache.access-*,
+    #     logs-apache_tomcat.access-*,
+    #     logs-iis.access-*,
+    #     logs-traefik.access-*,
+    #     logs-zeek.http*,
+    #     logs-network_traffic.http*,
+    #     logs-azure.signinlogs-*,
+    #     logs-azure.graphactivitylogs-*,
+    #     logs-azure.aadgraphactivitylogs-*,
+    #     logs-o365.audit-*,
+    #     logs-kubernetes.audit_logs-*,
+    #     logs-gcp.audit-*,
+    #     logs-gcp_vertexai.auditlogs-*,
+    #     logs-anthropic.audit-*,
+    #     logs-openai_chatgpt_enterprise.auth_log-*,
+    #     logs-okta.system-*
+    #     metadata _id, _version, _index
+    # | where user_agent.original is not null
+    # | eval Esql.ua_lower = to_lower(user_agent.original)
+    # | eval Esql.framework = case(
+    #     Esql.ua_lower like "artex-*" or Esql.ua_lower like "mozilla/* artex*" or Esql.ua_lower like "norma/0.4*", "ARTEX",
+    #     Esql.ua_lower like "*antifox*", "AntiFox",
+    #     Esql.ua_lower like "*scopeweaver*", "ScopeWeaver",
+    #     Esql.ua_lower like "*cyberstrikeai*", "CyberStrikeAI",
+    #     Esql.ua_lower like "*hexstrike-http-framework*" or Esql.ua_lower like "*hexstrike-browseragent*", "HexStrike",
+    #     "other"
+    # )
+    # | where Esql.framework != "other"
+    # | keep
+    #     _id,
+    #     _version,
+    #     _index,
+    #     @timestamp,
+    #     Esql.framework,
+    #     Esql.ua_lower,
+    #     user_agent.original,
+    #     source.ip,
+    #     data_stream.dataset,
+    #     data_stream.namespace,
+    #     host.name
+  condition: selection
+level: medium

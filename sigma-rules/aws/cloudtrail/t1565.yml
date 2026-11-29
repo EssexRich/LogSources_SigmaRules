@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1565
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/collection_s3_unauthenticated_bucket_access_by_rare_source.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-22
+date: 2026-11-29
 tags:
   - attack.t1565
 logsource:
@@ -25,5 +25,9 @@ detection:
     #     and event.outcome: "success"
     #     and aws.cloudtrail.user_identity.type: ("AWSAccount" or "Unknown")
     #     and cloud.account.id: "anonymous"
+    #     and not (
+    #         event.action: "GetObject"
+    #         and aws.cloudtrail.flattened.request_parameters.key: (*.svg or *.woff2 or *.jpg or *.css or *.ico or *.png or *index.html or *.gif or robots.txt or security.txt or *.webp)
+    #     )
   condition: selection
 level: medium

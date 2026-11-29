@@ -1,11 +1,11 @@
-title: Suspicious File Drop by Exchange
-id: 490afcfe-490a-490a-a90a-490afcfe0000
+title: Suspicious MSExchangeMailboxReplication ASPX Write
+id: 5b5c261b-5b5c-4b5c-ab5c-5b5c261b0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1190
 references:
-  - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/file/file_event/file_event_win_exchange_webshell_drop_suspicious.yml
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/file/file_event/file_event_win_susp_exchange_aspx_write.yml
 author: sigma (via IncidentBuddy)
-date: 2026-11-22
+date: 2026-11-29
 tags:
   - attack.t1190
 logsource:
@@ -15,19 +15,11 @@ detection:
   selection:
     # Original sigma detection logic
     #     selection:
-    #         Image|endswith: '\w3wp.exe'
-    #         CommandLine|contains: 'MSExchange'
-    #     selection_types:
+    #         Image|endswith: '\MSExchangeMailboxReplication.exe'
     #         TargetFilename|endswith:
     #             - '.aspx'
     #             - '.asp'
-    #             - '.ashx'
-    #             - '.ps1'
-    #             - '.bat'
-    #             - '.exe'
-    #             - '.dll'
-    #             - '.vbs'
-    #     condition: all of selection*
+    #     condition: selection
     # 
   condition: selection
 level: medium

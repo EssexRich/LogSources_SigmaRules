@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1021.003
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/network/initial_access_rpc_remote_procedure_call_to_the_internet.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-22
+date: 2026-11-29
 tags:
   - attack.t1021.003
 logsource:
@@ -16,6 +16,10 @@ detection:
     # Original elastic detection logic
     # (data_stream.dataset:(fortinet_fortigate.log or network_traffic.flow) or event.category:(network or network_traffic)) and
     #   network.transport:tcp and (destination.port:135 or data_stream.dataset:zeek.dce_rpc) and
+    #   not event.type:denied and
+    #   not event.action:(Reject or block or connection-denied or denied or deny or
+    #     flow_denied or flow_dropped or flow_terminated) and
+    #   not (event.action:network_flow and not network.packets > 1) and
     #   source.ip:(
     #     10.0.0.0/8 or
     #     172.16.0.0/12 or
