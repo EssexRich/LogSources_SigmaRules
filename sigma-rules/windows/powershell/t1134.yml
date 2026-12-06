@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1134
 references:
   - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_susp_system_user_anomaly.yml
 author: sigma (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1134
 logsource:
@@ -30,7 +30,7 @@ detection:
     #               - '\mshta.exe'
     #               - '\ping.exe'
     #               - '\wscript.exe'
-    #         - CommandLine|re: 'net\s+user\s+'
+    #         - CommandLine|re|i: 'net\s+user\s+'
     #         - CommandLine|contains:
     #               # - 'sc stop ' # stops a system service # causes FPs
     #               - ' -NoP '  # Often used in malicious PowerShell commands
@@ -57,7 +57,7 @@ detection:
     #               - 'event::clear'        # Mimikatz
     #               - 'event::drop'     # Mimikatz
     #               - 'id::modify'      # Mimikatz
-    #         
+    #       
     # ... [truncated]
   condition: selection
 level: medium

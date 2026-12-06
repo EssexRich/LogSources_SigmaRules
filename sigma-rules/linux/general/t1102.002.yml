@@ -1,11 +1,11 @@
-title: Unusual DNS Request to Suspicious Top Level Domain
-id: 1c839e4d-1c83-4c83-ac83-1c839e4d0000
+title: Attempt to Establish Microsoft Dev Tunnel
+id: 1951f80f-1951-4951-a951-1951f80f0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1102.002
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/linux/command_and_control_dns_query_to_sus_top_level_domain.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/command_and_control_devtunnel_host_execution.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1102.002
 logsource:
@@ -14,29 +14,10 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # FROM logs-endpoint.events.network-*
-    # | WHERE host.os.type == "linux"
-    #     AND event.action == "lookup_requested"
-    #     AND host.id IS NOT NULL
-    #     AND host.name IS NOT NULL
-    #     AND user.name IS NOT NULL
-    #     AND user.id IS NOT NULL
-    #     AND process.executable IS NOT NULL
-    #     AND dns.question.name LIKE "*.*"
-    #     AND process.executable != "/usr/lib/systemd/systemd-resolved"
-    # | EVAL Esql.dns_tld = MV_LAST(SPLIT(TO_LOWER(dns.question.name), "."))
-    # | WHERE Esql.dns_tld IN (
-    #     "forum", "pro", "team", "lol", "kr", "ke", "nu", "space", "capital", "in", "cfd", "online",
-    #     "ru", "info", "top", "buzz", "xyz", "rest", "ml", "cf", "gq", "ga", "onion", "network",
-    #     "monster", "marketing", "cyou", "quest", "cc", "bar", "click", "cam", "surf", "tk", "shop",
-    #     "club", "icu", "pw", "ws", "fun", "life", "boats", "store", "hair", "mom", "beauty", "bond",
-    #     "biz", "live", "zone"
-    #   )
-    # | STATS Esql.first_time_seen = MIN(@timestamp)
-    #   BY host.id, host.name, user.name, user.id, process.executable, dns.question.name, data_stream.namespace
-    # // New terms emulation: alert when the tuple was first seen recently within the 5-day history.
-    # | EVAL Esql.recent_minutes = DATE_DIFF("minute", Esql.first_time_seen, NOW())
-    # | WHERE Esql.recent_minutes <= 6
-    # | KEEP host.id, host.name, user.name, user.id, process.executable, dns.question.name, data_stream.namespace
+    # process where host.os.type in ("windows", "linux", "macos") and event.type == "start" and
+    #   event.action in ("exec", "start") and
+    #   (process.name : ("devtunnel", "devtunnel.exe") or ?process.pe.original_file_name : "devtunnel.exe") and 
+    #   process.args : ("host", "connect") and
+    #   not process.args : ("create", "delete", "list", "show", "update", "token", "access", "port", "user")
   condition: selection
 level: medium

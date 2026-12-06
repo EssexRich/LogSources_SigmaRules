@@ -1,11 +1,11 @@
-title: AWS SSM Session Started to EC2 Instance
-id: 1dda5337-1dda-4dda-adda-1dda53370000
+title: AWS SSM Data Channel Created for Session Targeted to Another Node
+id: 4cd7e05a-4cd7-4cd7-acd7-4cd7e05a0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1021.007
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/lateral_movement_aws_ssm_start_session_to_ec2_instance.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/aws/lateral_movement_aws_ssm_data_channel_created_by_non_agent_client.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1021.007
 logsource:
@@ -14,7 +14,45 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # data_stream.dataset:"aws.cloudtrail" and event.provider:"ssm.amazonaws.com"
-    #     and event.action:"StartSession" and event.outcome:"success"
+    # FROM logs-aws.cloudtrail-*
+    # | WHERE event.dataset == "aws.cloudtrail"
+    #   AND event.provider == "ssm.amazonaws.com"
+    #   AND event.action IN ("StartSession", "CreateDataChannel")
+    #   AND event.outcome == "success"
+    # | GROK aws.cloudtrail.response_elements
+    #     """%{GREEDYDATA}sessionId=(?<Esql.start_session_id>[^,}]+)%{GREEDYDATA}"""
+    # | GROK aws.cloudtrail.request_parameters
+    #     """%{GREEDYDATA}sessionId=(?<Esql.create_data_channel_session_id>[^,}]+)%{GREEDYDATA}"""
+    # | GROK aws.cloudtrail.request_parameters
+    #     """%{GREEDYDATA}target=(?<Esql.start_target>[^,}]+)%{GREEDYDATA}"""
+    # | GROK user.id
+    #     """%{GREEDYDATA}:(?<Esql.create_data_channel_caller_node>(?:i|mi)-.+)"""
+    # | EVAL Esql.is_start_session = event.action == "StartSession"
+    # | EVAL Esql.is_create_data_channel = event.action == "CreateDataChannel"
+    # | EVAL Esql.session_id = COALESCE(
+    #     Esql.start_session_id,
+    #     Esql.create_data_channel_session_id
+    #   )
+    # | EVAL Esql.managed_node = CASE(
+    #     Esql.is_start_session,
+    #     Esql.start_target,
+    #     Esql.create_data_channel_caller_node
+    #   )
+    # | WHERE Esql.session_id IS NOT NULL
+    #   AND Esql.managed_node LIKE ("i-*", "mi-*")
+    # | STATS
+    #     Esql.start_session_event_count = SUM(CASE(Esql.is_start_session, 1, 0)),
+    #     Esql.create_data_channel_event_count = SUM(CASE(Esql.is_create_data_channel, 1, 0)),
+    #     Esql.managed_node_count = COUNT_DISTINCT(Esql.managed_node),
+    #     Esql.first_start_session_event = MIN(CASE(Esql.is_start_session, @timestamp, null)),
+    #     Esql.first_create_data_channel_event = MIN(CASE(Esql.is_create_data_channel, @timestamp, null)),
+    #     Esql.start_target_values = VALUES(CASE(Esql.is_start_session, Esql.start_target, null)),
+    #     Esql.create_data_channel_caller_node_values = VALUES(
+    #       CASE(Esql.is_create_data_channel, Esql.create_data_channel_caller_node, null)
+    #     ),
+    #     Esql.source_ip_values = VALUES(CASE(Esql.is_create_data_channel, source.ip, null)),
+    #     Esql.user_agent_original_values = VALUES(CASE(Esql.is_create_data_channel, user_agent.original, null)),
+    #     Esql_priv.start
+    # ... [truncated]
   condition: selection
 level: medium

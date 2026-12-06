@@ -1,0 +1,65 @@
+title: Cisco Secure Endpoint - Browser Debug and Cookie Copy
+id: 4957f614-4957-4957-a957-4957f6140000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1539
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___browser_debug_and_cookie_copy.yml
+author: splunk (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1539
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Threat Detection"
+    # 
+    #     | `cisco_secure_endpoint_extract_bp_fields`
+    # 
+    #     | where sig_id IN ("20260810007777","20240715190623")
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.cmd_line output=process_command
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.parent_guid output=browser_parent_guid
+    #     | spath path=bp_data.details.matched_activity.events{1}.process:start.cmd_line output=kill_command
+    #     | spath path=bp_data.details.matched_activity.events{1}.process:start.parent_guid output=kill_parent_guid
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.args{} output=process_args
+    #     | eval copy_index=mvfind(process_args,"(?i)^(copy|sync)$"),
+    #            copy_source=mvindex(process_args,copy_index+1),
+    #            remote_destination=mvindex(process_args,copy_index+2)
+    # 
+    #     | eval stage=case(sig_id="20260810007777","browser",
+    #                sig_id="20240715190623","copy")
+    # 
+    #     | where (stage="browser"
+    #              AND isnotnull(kill_command)
+    #              AND browser_parent_guid=kill_parent_guid)
+    #             OR (stage="copy"
+    #                     AND match(copy_source,"(?i)\\\\Network\\\\Cookies$"))
+    # 
+    #     | eval event_time=tonumber(timestamp)+tonumber(timestamp_nanoseconds)/1000000000
+    # 
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(user)
+    #             AND isnotnull(event_time)
+    # 
+    #     | eval browser_time_candidate=if(stage="browser",event_time,null()),
+    #            browser_command_candidate=if(stage="browser",process_command,null()),
+    #            kill_command_candidate=if(stage="browser",kill_command,null())
+    # 
+    #     | sort 0 endpoint_guid user event_time
+    # 
+    #     | streamstats max(browser_time_candidate) as browser_time
+    #                   last(browser_command_candidate) as browser_command
+    #                   last(kill_command_candidate) as last_kill_command
+    #       by endpoint_guid user
+    # 
+    #     | where stage="copy"
+    #             AND isnotnull(browser_time)
+    #            
+    # ... [truncated]
+  condition: selection
+level: medium

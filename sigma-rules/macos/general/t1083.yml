@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1083
 references:
   - https://github.com/SigmaHQ/sigma/blob/master/rules/macos/process_creation/proc_creation_macos_file_and_directory_discovery.yml
 author: sigma (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1083
 logsource:
@@ -24,8 +24,8 @@ detection:
     #         Image: '/usr/bin/find'
     #     select_mdfind_execution:
     #         Image: '/usr/bin/mdfind'
-    #     select_tree_execution|endswith:
-    #         Image: '/tree'
+    #     select_tree_execution:
+    #         Image|endswith: '/tree'
     #     condition: 1 of select*
     # 
   condition: selection

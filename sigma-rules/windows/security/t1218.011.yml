@@ -1,11 +1,11 @@
-title: Detect Rundll32 Inline HTA Execution
-id: 5051b1ae-5051-4051-a051-5051b1ae0000
+title: Cisco Secure Endpoint - Malware Family Cloud IOC Artifact
+id: 604d731a-604d-404d-a04d-604d731a0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1218.011
 references:
-  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/detect_rundll32_inline_hta_execution.yml
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___malware_family_cloud_ioc_artifact.yml
 author: splunk (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1218.011
 logsource:
@@ -15,20 +15,49 @@ detection:
   selection:
     # Original splunk detection logic
     # -
-    #     | tstats `security_content_summariesonly` count values(Processes.process) as process values(Processes.parent_process) as parent_process min(_time) as firstTime max(_time) as lastTime FROM datamodel=Endpoint.Processes
-    #       WHERE `process_rundll32` (Processes.process=*vbscript*
-    #         OR
-    #         Processes.process=*javascript*)
-    #       BY Processes.action Processes.dest Processes.original_file_name
-    #          Processes.parent_process Processes.parent_process_exec Processes.parent_process_guid
-    #          Processes.parent_process_id Processes.parent_process_name Processes.parent_process_path
-    #          Processes.process Processes.process_exec Processes.process_guid
-    #          Processes.process_hash Processes.process_id Processes.process_integrity_level
-    #          Processes.process_name Processes.process_path Processes.user
-    #          Processes.user_id Processes.vendor_product
-    #     | `drop_dm_object_name(Processes)`
-    #     | `security_content_ctime(firstTime)`
-    #     | `security_content_ctime(lastTime)`
-    #     | `detect_rundll32_inline_hta_execution_filter`
+    #     `cisco_secure_endpoint`
+    #     event_type="Cloud IOC"
+    # 
+    #     | spath path=cloud_ioc.short_description output=ioc_name
+    # 
+    #     | where ioc_name IN ("W32.BadRabbit.ioc","W32.DarksideRansomware.ioc","W32.Ransomware.ProLock.ioc","W32.RyukRansomware.ioc")
+    # 
+    #     | spath path=computer.connector_guid output=endpoint_guid
+    #     | spath path=computer.hostname output=dest
+    #     | spath path=cloud_ioc.description output=ioc_description
+    #     | spath path=command_line.arguments output=process_command
+    #     | spath path=file.file_name output=file_name
+    #     | spath path=file.file_path output=file_path
+    #     | spath path=file.identity.sha256 output=file_sha256
+    # 
+    #     | eval event_time=tonumber(coalesce(start_timestamp,timestamp))
+    # 
+    #     | where ioc_name!="W32.RyukRansomware.ioc"
+    #             OR lower(coalesce(file_name,""))="ryukreadme.lnk"
+    #             OR match(lower(coalesce(process_command,"")),"(echo|copy|move|set-content|out-file|new-item).{0,200}ryukreadme[.]html")
+    # 
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(event_time)
+    # 
+    #     | eval ioc_family=case(
+    #         ioc_name="W32.BadRabbit.ioc","BadRabbit",
+    #         ioc_name="W32.DarksideRansomware.ioc","DarkSide",
+    #         ioc_name="W32.Ransomware.ProLock.ioc","ProLock",
+    #         ioc_name="W32.RyukRansomware.ioc","Ryuk"),
+    #            evidence_type=case(
+    #         ioc_name="W32.BadRabbit.ioc","task or file pattern",
+    #         ioc_name="W32.DarksideRansomware.ioc","DLL worker command",
+    #         ioc_name="W32.Ransomware.ProLock.ioc","task XML creation",
+    #         ioc_name="W32.RyukRansomware.ioc","ransom-note artifact"),
+    #            dest_short=mvindex(split(dest,"."),0),
+    #            evidence=if(len(coalesce(process_command,""))>0,process_command,coalesce(file_path,file_name)),
+    #            firstTime=event_time,
+    #            lastTime=event_time
+    # 
+    #     | table dest dest_short endpoint_guid ioc_family ioc_name evidence_type evidence
+    #             process_command file_name file_path file_sha256 ioc_description
+    #             firstTime lastTime
+    #     | `security_conte
+    # ... [truncated]
   condition: selection
 level: medium

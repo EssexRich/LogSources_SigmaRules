@@ -1,0 +1,21 @@
+title: Tor Process Execution
+id: 49be6ee6-49be-49be-a9be-49be6ee60000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1090.003
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/macos/command_and_control_tor_process_execution.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1090.003
+logsource:
+  product: macos
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # process where host.os.type == "macos" and event.type == "start" and event.action == "exec" and
+    #   process.name == "tor" and
+    #   not process.Ext.effective_parent.executable == "/Applications/Tor Browser.app/Contents/MacOS/firefox"
+  condition: selection
+level: medium

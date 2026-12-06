@@ -1,11 +1,11 @@
-title: Ryuk Test Files Detected
-id: 488ee66e-488e-488e-a88e-488ee66e0000
+title: Cisco Secure Endpoint - Malware Family Cloud IOC Artifact
+id: 37d702bd-37d7-47d7-a7d7-37d702bd0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1486
 references:
-  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/ryuk_test_files_detected.yml
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___malware_family_cloud_ioc_artifact.yml
 author: splunk (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1486
 logsource:
@@ -14,6 +14,50 @@ logsource:
 detection:
   selection:
     # Original splunk detection logic
-    # | tstats `security_content_summariesonly` count min(_time) as firstTime max(_time) as lastTime FROM datamodel=Endpoint.Filesystem WHERE "Filesystem.file_path"=C:\\*Ryuk* by Filesystem.action Filesystem.dest Filesystem.file_access_time Filesystem.file_create_time Filesystem.file_hash Filesystem.file_modify_time Filesystem.file_name Filesystem.file_path Filesystem.file_acl Filesystem.file_size Filesystem.process_guid Filesystem.process_id Filesystem.user Filesystem.vendor_product | `drop_dm_object_name(Filesystem)` | `security_content_ctime(lastTime)` | `security_content_ctime(firstTime)` | `ryuk_test_files_detected_filter`
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Cloud IOC"
+    # 
+    #     | spath path=cloud_ioc.short_description output=ioc_name
+    # 
+    #     | where ioc_name IN ("W32.BadRabbit.ioc","W32.DarksideRansomware.ioc","W32.Ransomware.ProLock.ioc","W32.RyukRansomware.ioc")
+    # 
+    #     | spath path=computer.connector_guid output=endpoint_guid
+    #     | spath path=computer.hostname output=dest
+    #     | spath path=cloud_ioc.description output=ioc_description
+    #     | spath path=command_line.arguments output=process_command
+    #     | spath path=file.file_name output=file_name
+    #     | spath path=file.file_path output=file_path
+    #     | spath path=file.identity.sha256 output=file_sha256
+    # 
+    #     | eval event_time=tonumber(coalesce(start_timestamp,timestamp))
+    # 
+    #     | where ioc_name!="W32.RyukRansomware.ioc"
+    #             OR lower(coalesce(file_name,""))="ryukreadme.lnk"
+    #             OR match(lower(coalesce(process_command,"")),"(echo|copy|move|set-content|out-file|new-item).{0,200}ryukreadme[.]html")
+    # 
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(event_time)
+    # 
+    #     | eval ioc_family=case(
+    #         ioc_name="W32.BadRabbit.ioc","BadRabbit",
+    #         ioc_name="W32.DarksideRansomware.ioc","DarkSide",
+    #         ioc_name="W32.Ransomware.ProLock.ioc","ProLock",
+    #         ioc_name="W32.RyukRansomware.ioc","Ryuk"),
+    #            evidence_type=case(
+    #         ioc_name="W32.BadRabbit.ioc","task or file pattern",
+    #         ioc_name="W32.DarksideRansomware.ioc","DLL worker command",
+    #         ioc_name="W32.Ransomware.ProLock.ioc","task XML creation",
+    #         ioc_name="W32.RyukRansomware.ioc","ransom-note artifact"),
+    #            dest_short=mvindex(split(dest,"."),0),
+    #            evidence=if(len(coalesce(process_command,""))>0,process_command,coalesce(file_path,file_name)),
+    #            firstTime=event_time,
+    #            lastTime=event_time
+    # 
+    #     | table dest dest_short endpoint_guid ioc_family ioc_name evidence_type evidence
+    #             process_command file_name file_path file_sha256 ioc_description
+    #             firstTime lastTime
+    #     | `security_conte
+    # ... [truncated]
   condition: selection
 level: medium

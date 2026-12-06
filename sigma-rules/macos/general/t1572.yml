@@ -1,0 +1,43 @@
+title: DNS over HTTPS via Unsigned or Untrusted Binary
+id: 52ab4e97-52ab-42ab-a2ab-52ab4e970000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1572
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/macos/command_and_control_dns_over_https_via_unsigned_or_untrusted_binary.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1572
+logsource:
+  product: macos
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # network where host.os.type == "macos" and event.type == "start" and event.action == "connection_attempted" and
+    #   destination.port == 443 and
+    #   cidrmatch(destination.ip,
+    #     /* Cloudflare, including malware-blocking resolvers */
+    #     "1.1.1.1/32", "1.0.0.1/32", "1.1.1.2/32", "1.0.0.2/32", "1.1.1.3/32", "1.0.0.3/32",
+    #     /* Google */
+    #     "8.8.8.8/32", "8.8.4.4/32",
+    #     /* Quad9 */
+    #     "9.9.9.9/32", "149.112.112.112/32", "9.9.9.10/32", "149.112.112.10/32", "9.9.9.11/32", "149.112.112.11/32",
+    #     /* OpenDNS */
+    #     "208.67.222.222/32", "208.67.220.220/32",
+    #     /* AdGuard */
+    #     "94.140.14.14/32", "94.140.15.15/32") and
+    #   (process.code_signature.trusted == false or process.code_signature.exists == false) and
+    #   process.executable like (
+    #     "/tmp/*",
+    #     "/private/tmp/*",
+    #     "/private/var/tmp/*",
+    #     "/var/tmp/*",
+    #     "/Users/Shared/*",
+    #     "/Users/*/Downloads/*",
+    #     "/private/var/folders/*",
+    #     "/var/folders/*",
+    #     "/Volumes/*",
+    #     "/Users/*/Library/Application Support/*")
+  condition: selection
+level: medium

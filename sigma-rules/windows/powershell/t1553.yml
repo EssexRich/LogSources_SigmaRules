@@ -1,0 +1,60 @@
+title: Cisco Secure Endpoint - Hidden Script After Delivery Or Zone Change
+id: 309c181f-309c-409c-a09c-309c181f0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1553
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___hidden_script_after_delivery_or_zone_change.yml
+author: splunk (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1553
+logsource:
+  product: windows
+  service: powershell
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Threat Detection"
+    # 
+    #     | `cisco_secure_endpoint_extract_bp_fields`
+    # 
+    #     | where sig_id IN ("20170804213338","20190603173116","20200719101800","20201202215412")
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.parent_guid output=parent_guid
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.cmd_line output=process_command
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.args{} output=process_args
+    # 
+    #     | eval stage=case(sig_id="20170804213338","transfer",
+    #            sig_id="20190603173116","zone",
+    #                sig_id="20200719101800","download",
+    #                sig_id="20201202215412","execute")
+    # 
+    #     | eval bits_transfer_index=mvfind(process_args,"(?i)^/transfer$")
+    #     | rex field=process_command "(?i)WriteAllText\(\s*['\"](?<download_file>[A-Za-z]:[^'\"]+\.ps1)"
+    #     | rex field=process_command "(?i)DownloadString\(\s*['\"](?<powershell_url>https?://[^'\"]+)"
+    #     | eval transfer_file=if(stage="transfer" AND isnotnull(bits_transfer_index),lower(mvindex(process_args,-1)),null()),
+    #            transfer_url=if(stage="transfer" AND isnotnull(bits_transfer_index),mvindex(process_args,-2),null())
+    # 
+    #     | rex field=process_command "(?i)ReadAllText\('(?<executed_file>[A-Za-z]:[^']+\.ps1)'"
+    # 
+    #     | rex field=process_command "(?i)>\s*(?<zone_file>[A-Za-z]:.+?\.ps1):Zone\.Identifier"
+    # 
+    #     | eval file_ref=lower(coalesce(transfer_file,download_file,zone_file,executed_file))
+    # 
+    #     | eval event_time=tonumber(timestamp)+tonumber(timestamp_nanoseconds)/1000000000
+    # 
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(parent_guid)
+    #             AND isnotnull(file_ref)
+    #             AND isnotnull(event_time)
+    # 
+    #     | eval stage=if(stage="transfer" AND isnull(transfer_file),null(),stage)
+    #     | where isnotnull(stage)
+    #     | sort 0 endpoint_guid parent_guid file_ref event_time
+    # 
+    #     | streamstats max(eval(if(stage="transfer" OR stage="download",event_time,null()))) as transfe
+    # ... [truncated]
+  condition: selection
+level: medium

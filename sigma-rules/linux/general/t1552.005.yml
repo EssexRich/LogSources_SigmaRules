@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1552.005
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/credential_access_suspicious_instance_metadata_service_api_cli.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1552.005
 logsource:
@@ -31,6 +31,12 @@ detection:
     #   "*/latest/meta-data/iam/security-credentials/?*",
     #   "*computeMetadata/v1/instance/service-accounts/*/oauth2/access_token*",
     #   "*/metadata/identity/oauth2/token*resource=*"
+    # ) and
+    # not (
+    #   ?process.working_directory == "/var/log/amazon/ssm/patch-baseline-operations" and
+    #   process.name in ("curl", "sh", "bash") and
+    #   process.args like~ "*/latest/meta-data/iam/security-credentials*" and
+    #   process.args like~ "*X-aws-ec2-metadata-token*"
     # )
   condition: selection
 level: medium

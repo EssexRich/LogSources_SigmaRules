@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1548.001
 references:
   - https://github.com/splunk/security_content/blob/develop/detections/endpoint/linux_change_file_owner_to_root.yml
 author: splunk (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1548.001
 logsource:
@@ -15,21 +15,38 @@ detection:
   selection:
     # Original splunk detection logic
     # -
-    #     | tstats `security_content_summariesonly` count min(_time) as firstTime max(_time) as lastTime FROM datamodel=Endpoint.Processes
-    #       WHERE (
-    #             Processes.process_name = chown
-    #             OR
-    #             Processes.process = "*chown *"
-    #         )
-    #         AND Processes.process = "* root *"
-    #       BY Processes.action Processes.dest Processes.original_file_name
-    #          Processes.parent_process Processes.parent_process_exec Processes.parent_process_guid
-    #          Processes.parent_process_id Processes.parent_process_name Processes.parent_process_path
-    #          Processes.process Processes.process_exec Processes.process_guid
-    #          Processes.process_hash Processes.process_id Processes.process_integrity_level
-    #          Processes.process_name Processes.process_path Processes.user
-    #          Processes.user_id Processes.vendor_product
+    #     | tstats `security_content_summariesonly`
+    #       count min(_time) as firstTime
+    #             max(_time) as lastTime
+    # 
+    #     FROM datamodel=Endpoint.Processes WHERE
+    # 
+    #     Processes.process_name IN ("chown", "chgrp")
+    # 
+    #     BY Processes.action Processes.dest Processes.original_file_name
+    #        Processes.parent_process Processes.parent_process_exec Processes.parent_process_guid
+    #        Processes.parent_process_id Processes.parent_process_name Processes.parent_process_path
+    #        Processes.process Processes.process_exec Processes.process_guid
+    #        Processes.process_hash Processes.process_id Processes.process_integrity_level
+    #        Processes.process_name Processes.process_path Processes.user
+    #        Processes.user_id Processes.vendor_product
+    # 
     #     | `drop_dm_object_name(Processes)`
+    # 
+    #     ```
+    #     The following regex matches a direct chown or chgrp invocation, allowing a path, quotes, and common options.
+    #     It extracts "root" or the numeric ID "0" only when followed by a target.
+    #     It excludes --reference because the resulting ownership is not visible in the command line.
+    #     The where clause then limits chgrp to a "root/0" group argument.
+    #     ```
+    # 
+    #     | rex field=process "^\\s*[\"']?(?:\\S*/)?(?:chown|chgrp)[\"']?\\s+(?:(?:--from(?:=\\S+|\\s+\\S+)|--(?!from(?:=|\\s)|reference(?:=|\\s))\\S+|--|-(?!-)\\S+)\\s+)*([\"']?)(?<owner_spec>(?:root|[+]?0+)(?::(?:root|[+]?0+))?|:(?:root|[+]?0+))\\1\\s+(?<target_args>\\S.*)$"
+    # 
+    #     | where isnotnull(owner_spec)
+    #         AND if(match(process, "^\\s*[\"']?(?:\\S*/)?chgrp[\"']?\\s"),
+    #             match(owner_spec, "^(?:root|[+]?0+)$") AND NOT match(process, "(?:^|\\s)--from(?:=|\\s)"),
+    #             true())
+    # 
     #     | `security_content_ctime(firstTime)`
     #     | `security_content_ctime(lastTime)`
     #     | `linux_change_file_owner_to_root_filter`

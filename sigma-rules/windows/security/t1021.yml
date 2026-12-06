@@ -1,11 +1,11 @@
-title: Enable RDP In Other Port Number
-id: 3f37a30d-3f37-4f37-af37-3f37a30d0000
+title: Cisco Secure Endpoint - Admin Share Followed By Remote Service
+id: 24e9d5a9-24e9-44e9-a4e9-24e9d5a90000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1021
 references:
-  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/enable_rdp_in_other_port_number.yml
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___admin_share_followed_by_remote_service.yml
 author: splunk (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1021
 logsource:
@@ -14,6 +14,37 @@ logsource:
 detection:
   selection:
     # Original splunk detection logic
-    # | tstats `security_content_summariesonly` count min(_time) as firstTime max(_time) as lastTime FROM datamodel=Endpoint.Registry WHERE (Registry.registry_path="*\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp*" Registry.registry_value_name = "PortNumber") by Registry.action Registry.dest Registry.process_guid Registry.process_id Registry.registry_hive Registry.registry_path Registry.registry_key_name Registry.registry_value_data Registry.registry_value_name Registry.registry_value_type Registry.status Registry.user Registry.vendor_product | `drop_dm_object_name(Registry)` | where isnotnull(registry_value_data) | `security_content_ctime(firstTime)` | `security_content_ctime(lastTime)` | `enable_rdp_in_other_port_number_filter`
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Threat Detection"
+    # 
+    #     | `cisco_secure_endpoint_extract_bp_fields`
+    # 
+    #     | where sig_id IN ("20240802132220","20221213105043")
+    # 
+    #     | spath path=computer.network_addresses{}.ip output=endpoint_ips
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.args{} output=share_args
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.cmd_line output=share_command
+    #     | spath path=bp_data.details.matched_activity.events{0}.etw_logon:success.src_ip output=logon_src_ip
+    #     | spath path=bp_data.details.matched_activity.events{0}.etw_logon:success.target_user output=logon_user
+    #     | spath path=bp_data.details.matched_activity.events{0}.etw_logon:success.target_domain output=logon_domain
+    #     | spath path=bp_data.details.matched_activity.events{1}.etw_service:create.exec output=service_exec
+    #     | spath path=bp_data.details.matched_activity.events{1}.etw_service:create.name output=service_name
+    #     | spath path=bp_data.details.matched_activity.events{1}.etw_service:create.path output=service_path
+    # 
+    #     | eval stage=if(sig_id="20240802132220","share","service"),
+    #            share_path=mvindex(share_args,mvfind(share_args,"(?i)^use$")+1),
+    #            account_arg=mvindex(share_args,mvfind(share_args,"(?i)^/user:")),
+    #            share_parts=split(share_path,urldecode("%5C")),
+    #            account_parts=split(replace(account_arg,"(?i)^/user:",""),urldecode("%5C")),
+    #            endpoint_ips=mvmap(endpoint_ips,lower(endpoint_ips)),
+    #            event_time=tonumber(timestamp)+tonumber(timestamp_nanoseconds)/1000000000
+    # 
+    #     | eval source_ip=if(stage="share",endpoint_ips,lower(logon_src_ip)),
+    #            remote_domain=lower(if(stage="share",mvindex(account_parts,0),logon_domain)),
+    #            remote_user=lower(if(stage="share",mvindex(account_parts,1),logon_user)),
+    #            target_key=if(stage="share",lower(mvindex(share_parts,2)),
+    #                 mvappend(endpoint_ips,lower(dest),lower(mvindex(split(dest,"."),0))))
+    # ... [truncated]
   condition: selection
 level: medium

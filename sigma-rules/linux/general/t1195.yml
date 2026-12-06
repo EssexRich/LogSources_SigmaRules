@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1195
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/command_and_control_curl_download_from_npm_install.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1195
 logsource:
@@ -47,7 +47,10 @@ detection:
     #     NOT (
     #       cmdline_lower LIKE "*169.254.169.254*" OR
     #       cmdline_lower LIKE "*localhost*" OR
-    #       cmdline_lower LIKE "*127.0.0.1*"
+    #       cmdline_lower LIKE "*127.0.0.1*" OR 
+    # 	  cmdline_lower LIKE "*huggingface.co*" OR 
+    # 	  cmdline_lower LIKE "*dl.google.com/linux/*" OR 
+    # 	  cmdline_lower LIKE "*artifacts.elastic.co/downloads*"
     #     ),
     #     true, false
     #   )
@@ -64,9 +67,7 @@ detection:
     # | EVAL Esql.pkg_ancestor_ids = MV_INTERSECTION(all_pkg_entity_ids, process.Ext.ancestry)
     # 
     # // curl download descended from an npm package install process
-    # | WHERE Esql.pkg_ancestor_ids IS NOT NULL AND is_curl_download
-    # 
-    # | KEEP _id, _version, _index, data_stream.namespace, host.id, host.name, user.name, process.entity_id, process.executab
+    # | WHERE Esql.pkg_ancestor_
     # ... [truncated]
   condition: selection
 level: medium

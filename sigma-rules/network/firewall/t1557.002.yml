@@ -1,11 +1,11 @@
-title: Detect ARP Poisoning
-id: 2091ff3d-2091-4091-a091-2091ff3d0000
+title: Potential On-Path Relay in a TCP Flow
+id: 2ed16e16-2ed1-4ed1-aed1-2ed16e160000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1557.002
 references:
-  - https://github.com/splunk/security_content/blob/develop/detections/network/detect_arp_poisoning.yml
-author: splunk (via IncidentBuddy)
-date: 2026-11-29
+  - https://github.com/elastic/detection-rules/blob/main/rules/network/credential_access_potential_on_path_relay_in_tcp_flow.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-06
 tags:
   - attack.t1557.002
 logsource:
@@ -13,14 +13,38 @@ logsource:
   service: firewall
 detection:
   selection:
-    # Original splunk detection logic
-    # -
-    #     `cisco_networks` facility="PM" mnemonic="ERR_DISABLE" disable_cause="arp-inspection"
-    #       | eval src_interface=src_int_prefix_long+src_int_suffix
-    #       | stats min(_time) AS firstTime max(_time) AS lastTime count
-    #         BY host src_interface
-    #       | `security_content_ctime(firstTime)`
-    #       | `security_content_ctime(lastTime)`
-    #       | `detect_arp_poisoning_filter`
+    # Original elastic detection logic
+    # FROM logs-network_traffic.flow-*
+    # | WHERE network.type == "ipv4" AND network.transport == "tcp"
+    #     AND agent.id IS NOT NULL AND network.community_id IS NOT NULL AND event.start IS NOT NULL AND event.end IS NOT NULL
+    #     AND source.ip != destination.ip AND source.mac != destination.mac
+    # // Orient each Ethernet leg by IP so reverse-direction reports describe the same path.
+    # | EVAL Esql.peer_a = LEAST(source.ip, destination.ip), Esql.peer_b = GREATEST(source.ip, destination.ip),
+    #        Esql.vlan = MV_CONCAT(TO_STRING(network_traffic.flow.vlan), "/")
+    # | EVAL mac_a = CASE(source.ip == Esql.peer_a, source.mac, destination.mac),
+    #        mac_b = CASE(source.ip == Esql.peer_a, destination.mac, source.mac),
+    #        Esql.leg_start = event.start
+    # | EVAL Esql.leg_key = CONCAT(mac_a, "|", mac_b)
+    # // Collapse periodic reports for each flow instance without merging a restored direct path into the earlier instance.
+    # | STATS Esql.leg_end = MAX(event.end)
+    #   BY agent.id, Esql.vlan, network.community_id, Esql.peer_a, Esql.peer_b, mac_a, mac_b,
+    #      Esql.leg_key, Esql.leg_start
+    # // Attach the three-leg topology to every retained instance so each direct instance can be evaluated independently.
+    # | INLINE STATS Esql.legs = COUNT_DISTINCT(Esql.leg_key), macs_a = VALUES(mac_a), macs_b = VALUES(mac_b)
+    #   BY agent.id, Esql.vlan, network.community_id, Esql.peer_a, Esql.peer_b
+    # | WHERE Esql.legs == 3 AND MV_COUNT(macs_a) == 2 AND MV_COUNT(macs_b) == 2
+    # | EVAL relay_macs = MV_INTERSECTION(macs_a, macs_b)
+    # | WHERE MV_COUNT(relay_macs) == 1
+    # | EVAL Esql.relay_mac = MV_FIRST(relay_macs)
+    # | EVAL is_direct = mac_a != Esql.relay_mac AND mac_b != Esql.relay_mac
+    # // Preserve the start and side of every relay-leg instance for candidate pairing.
+    # | EVAL relay_candidate = CASE(
+    #     NOT is_direct,
+    #     CONCAT(TO_STRING(Esql.leg_start), "|", CASE(mac_a == Esql.relay_mac, "a", "b")),
+    #     null
+    #   )
+    # | INLINE STATS relay_candidates = VALUES(relay_candidate) WHERE relay_candidate IS NOT NULL
+    #   BY agent.id, Esql.vlan, network.community_
+    # ... [truncated]
   condition: selection
 level: medium

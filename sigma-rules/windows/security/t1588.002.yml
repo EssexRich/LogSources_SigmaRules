@@ -1,11 +1,11 @@
-title: Windows NirSoft AdvancedRun
-id: 6ac663b4-6ac6-4ac6-aac6-6ac663b40000
+title: Windows NirSoft Tool Bundle File Created
+id: 614eb7ab-614e-414e-a14e-614eb7ab0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1588.002
 references:
-  - https://github.com/splunk/security_content/blob/develop/detections/deprecated/windows_nirsoft_advancedrun.yml
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/windows_nirsoft_tool_bundle_file_created.yml
 author: splunk (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1588.002
 logsource:
@@ -14,24 +14,31 @@ logsource:
 detection:
   selection:
     # Original splunk detection logic
-    # -
-    #     | tstats `security_content_summariesonly` count min(_time) as firstTime max(_time) as lastTime FROM datamodel=Endpoint.Processes
-    #       WHERE (
-    #             Processes.process_name=advancedrun.exe
-    #             OR
-    #             Processes.original_file_name=advancedrun.exe
-    #         )
-    #         Processes.process IN ("*EXEFilename*","*/cfg*","*RunAs*", "*WindowState*")
-    #       BY Processes.action Processes.dest Processes.original_file_name
-    #          Processes.parent_process Processes.parent_process_exec Processes.parent_process_guid
-    #          Processes.parent_process_id Processes.parent_process_name Processes.parent_process_path
-    #          Processes.process Processes.process_exec Processes.process_guid
-    #          Processes.process_hash Processes.process_id Processes.process_integrity_level
-    #          Processes.process_name Processes.process_path Processes.user
-    #          Processes.user_id Processes.vendor_product
-    #     | `drop_dm_object_name(Processes)`
+    # | tstats `security_content_summariesonly`
+    #       count values(Filesystem.file_path) as file_path
+    #             min(_time) as firstTime
+    #             max(_time) as lastTime
+    # 
+    #     FROM datamodel=Endpoint.Filesystem WHERE
+    # 
+    #     Filesystem.file_name = "*.zip"
+    # 
+    #     BY Filesystem.action Filesystem.dest Filesystem.file_create_time Filesystem.file_hash
+    #        Filesystem.file_name Filesystem.file_path Filesystem.file_acl Filesystem.process_guid Filesystem.process_id
+    #        Filesystem.user Filesystem.vendor_product
+    # 
+    #     | `drop_dm_object_name("Filesystem")`
+    # 
+    #     ``` Increase coverage by adding additional Nirsoft tool bundle or tool filenames ```
+    #     | search [
+    #                  | inputlookup nirsoft_utilities_lookup
+    #                  | search original_file_name = "*.zip"
+    #                  | table original_file_name
+    #                  | rename original_file_name as file_name
+    #              ]
+    # 
     #     | `security_content_ctime(firstTime)`
     #     | `security_content_ctime(lastTime)`
-    #     | `windows_nirsoft_advancedrun_filter`
+    #     | `windows_nirsoft_tool_bundle_file_created_filter`
   condition: selection
 level: medium

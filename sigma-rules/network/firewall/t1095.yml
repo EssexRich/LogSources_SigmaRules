@@ -1,11 +1,11 @@
-title: Suspicious DNS Z Flag Bit Set
-id: 19dd9267-19dd-49dd-a9dd-19dd92670000
+title: Network Or Data Transfer Tool Execution Via Auditd Watch
+id: 04ca4666-04ca-44ca-a4ca-04ca46660000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1095
 references:
-  - https://github.com/SigmaHQ/sigma/blob/master/rules/network/zeek/zeek_dns_susp_zbit_flag.yml
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/linux/auditd/lnx_auditd_susp_c2_commands.yml
 author: sigma (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1095
 logsource:
@@ -14,33 +14,9 @@ logsource:
 detection:
   selection:
     # Original sigma detection logic
-    #     z_flag_unset:
-    #         Z: 0
-    #     most_probable_valid_domain:
-    #         query|contains: '.'
-    #     exclude_tlds:
-    #         query|endswith:
-    #             - '.arpa'
-    #             - '.local'
-    #             - '.ultradns.net'
-    #             - '.twtrdns.net'
-    #             - '.azuredns-prd.info'
-    #             - '.azure-dns.com'
-    #             - '.azuredns-ff.info'
-    #             - '.azuredns-ff.org'
-    #             - '.azuregov-dns.org'
-    #     exclude_query_types:
-    #         qtype_name:
-    #             - 'ns'
-    #             - 'mx'
-    #     exclude_responses:
-    #         answers|endswith: '\\x00'
-    #     exclude_netbios:
-    #         id.resp_p:
-    #             - 137
-    #             - 138
-    #             - 139
-    #     condition: not z_flag_unset and most_probable_valid_domain and not (exclude_tlds or exclude_query_types or exclude_responses or exclude_netbios)
+    #     selection:
+    #         key: 'susp_activity'
+    #     condition: selection
     # 
   condition: selection
 level: medium

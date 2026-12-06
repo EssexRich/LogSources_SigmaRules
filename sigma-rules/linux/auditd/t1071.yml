@@ -1,11 +1,11 @@
-title: Suspicious C2 Activities
-id: 5534e57d-5534-4534-a534-5534e57d0000
+title: Potential Meterpreter Reverse Shell
+id: 58658a35-5865-4865-a865-58658a350000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1071
 references:
-  - https://github.com/SigmaHQ/sigma/blob/master/rules/linux/auditd/lnx_auditd_susp_c2_commands.yml
-author: sigma (via IncidentBuddy)
-date: 2026-11-29
+  - https://github.com/elastic/detection-rules/blob/main/rules/linux/execution_shell_via_meterpreter_linux.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-06
 tags:
   - attack.t1071
 logsource:
@@ -13,10 +13,12 @@ logsource:
   service: auditd
 detection:
   selection:
-    # Original sigma detection logic
-    #     selection:
-    #         key: 'susp_activity'
-    #     condition: selection
-    # 
+    # Original elastic detection logic
+    # sample by host.id, process.pid, user.id
+    #   [file where host.os.type == "linux" and auditd.data.syscall == "open" and auditd.data.a2 == "1b6" and file.path == "/etc/machine-id"]
+    #   [file where host.os.type == "linux" and auditd.data.syscall == "open" and auditd.data.a2 == "1b6" and file.path == "/etc/passwd"]
+    #   [file where host.os.type == "linux" and auditd.data.syscall == "open" and auditd.data.a2 == "1b6" and file.path == "/proc/net/route"]
+    #   [file where host.os.type == "linux" and auditd.data.syscall == "open" and auditd.data.a2 == "1b6" and file.path == "/proc/net/ipv6_route"]
+    #   [file where host.os.type == "linux" and auditd.data.syscall == "open" and auditd.data.a2 == "1b6" and file.path == "/proc/net/if_inet6"]
   condition: selection
 level: medium

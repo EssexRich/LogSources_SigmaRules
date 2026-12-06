@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1136
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/macos/persistence_account_creation_hide_at_logon.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1136
 logsource:
@@ -15,7 +15,7 @@ detection:
   selection:
     # Original elastic detection logic
     # process where host.os.type == "macos" and event.type in ("start", "process_started") and
-    #  process.name == "dscl" and process.args like~ "IsHidden" and process.args like~ "create" and 
+    #  process.name == "dscl" and process.args like~ "IsHidden" and process.args like~ ("create", "-create") and 
     #  process.args like~ ("true", "1", "yes")
   condition: selection
 level: medium

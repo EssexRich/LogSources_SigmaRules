@@ -1,11 +1,11 @@
-title: LLM-Driven Penetration Testing Framework User Agent
-id: 5a36bee4-5a36-4a36-aa36-5a36bee40000
+title: Potential Agentic Offensive Frameworks User Agent
+id: 6c534602-6c53-4c53-ac53-6c5346020000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1505.003
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/initial_access_llm_pentest_framework_user_agent.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1505.003
 logsource:
@@ -38,11 +38,11 @@ detection:
     # | where user_agent.original is not null
     # | eval Esql.ua_lower = to_lower(user_agent.original)
     # | eval Esql.framework = case(
-    #     Esql.ua_lower like "artex-*" or Esql.ua_lower like "mozilla/* artex*" or Esql.ua_lower like "norma/0.4*", "ARTEX",
+    #     Esql.ua_lower like "artex-*" or Esql.ua_lower like "* artex-*" or Esql.ua_lower == "norma/0.4", "ARTEX",
     #     Esql.ua_lower like "*antifox*", "AntiFox",
     #     Esql.ua_lower like "*scopeweaver*", "ScopeWeaver",
     #     Esql.ua_lower like "*cyberstrikeai*", "CyberStrikeAI",
-    #     Esql.ua_lower like "*hexstrike-http-framework*" or Esql.ua_lower like "*hexstrike-browseragent*", "HexStrike",
+    #     Esql.ua_lower like "*hexstrike-*", "HexStrike",
     #     "other"
     # )
     # | where Esql.framework != "other"

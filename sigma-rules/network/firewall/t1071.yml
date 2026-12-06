@@ -1,11 +1,11 @@
-title: Suricata and Elastic Defend Network Correlation
-id: 58c0fff4-58c0-48c0-a8c0-58c0fff40000
+title: Network Or Data Transfer Tool Execution Via Auditd Watch
+id: 334e8098-334e-434e-a34e-334e80980000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1071
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/command_and_control_suricata_elastic_defend_c2.toml
-author: elastic (via IncidentBuddy)
-date: 2026-11-29
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/linux/auditd/lnx_auditd_susp_c2_commands.yml
+author: sigma (via IncidentBuddy)
+date: 2026-12-06
 tags:
   - attack.t1071
 logsource:
@@ -13,13 +13,10 @@ logsource:
   service: firewall
 detection:
   selection:
-    # Original elastic detection logic
-    # sequence by source.port, source.ip, destination.ip with maxspan=5s
-    #  [network where data_stream.dataset == "suricata.eve" and event.kind == "alert" and
-    #   event.severity != 3 and source.ip != null and destination.ip != null and
-    #   not rule.name in ("ET INFO SMB2 NT Create AndX Request For a Powershell .ps1 File", "ET SCAN MS Terminal Server Traffic on Non-standard Port")]
-    #  [network where event.module == "endpoint" and event.action in ("disconnect_received", "connection_attempted") and
-    #   not process.executable in ("System", "C:\\Program Files (x86)\\Admin Arsenal\\PDQ Inventory\\PDQInventoryService.exe") and 
-    #   not process.executable : "C:\\Windows\\AdminArsenal\\PDQInventory-Scanner\\service-*\\exec\\PDQInventoryScanner.exe"]
+    # Original sigma detection logic
+    #     selection:
+    #         key: 'susp_activity'
+    #     condition: selection
+    # 
   condition: selection
 level: medium

@@ -1,0 +1,71 @@
+title: Cisco Secure Endpoint - Credential Store Sweep and Cleanup
+id: 52c0651c-52c0-42c0-a2c0-52c0651c0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1555.004
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___credential_store_sweep_and_cleanup.yml
+author: splunk (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1555.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Threat Detection"
+    # 
+    #     | `cisco_secure_endpoint_extract_bp_fields`
+    # 
+    #     | where sig_id IN ("20190125210148","20200702150108","20210401012913")
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.parent_guid output=parent_guid
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.cmd_line output=process_command
+    # 
+    #     | eval stage=case(sig_id="20190125210148","registry",
+    #                sig_id="20200702150108","vault",
+    #                sig_id="20210401012913","cleanup")
+    # 
+    #     | eval event_time=tonumber(timestamp)+tonumber(timestamp_nanoseconds)/1000000000
+    # 
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(parent_guid)
+    #             AND isnotnull(event_time)
+    # 
+    #     | sort 0 endpoint_guid parent_guid event_time
+    # 
+    #     | streamstats max(eval(if(stage="registry",event_time,null()))) as registry_time
+    #                   last(eval(if(stage="registry",process_command,null()))) as registry_command
+    #                   max(eval(if(stage="vault",event_time,null()))) as vault_time
+    #                   last(eval(if(stage="vault",process_command,null()))) as vault_command
+    #       by endpoint_guid parent_guid
+    # 
+    #     | where (stage="vault"
+    #              AND isnotnull(registry_time)
+    #              AND registry_time<=event_time
+    #              AND event_time-registry_time<=600)
+    #             OR (stage="cleanup"
+    #                 AND isnotnull(registry_time)
+    #                 AND isnotnull(vault_time)
+    #                 AND registry_time<=vault_time
+    #                 AND vault_time<=event_time
+    #                 AND event_time-registry_time<=600)
+    # 
+    #     | eval history_command=if(stage="cleanup",process_command,null()),
+    #            activity=if(stage="cleanup","history cleared","vault queried"),
+    #            firstTime=registry_time,
+    #            lastTime=event_time
+    # 
+    #     | sort 0 endpoint_guid parent_guid firstTime -lastTime
+    # 
+    #     | dedup endpoint_guid parent_guid firstTime
+    # 
+    #     | eval user=coalesce(user,"unknown")
+    # 
+    #     | table dest user 
+    # ... [truncated]
+  condition: selection
+level: medium

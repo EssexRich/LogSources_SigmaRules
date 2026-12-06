@@ -1,0 +1,63 @@
+title: Cisco Secure Endpoint - Nishang Script Alert After Download
+id: 2f045207-2f04-4f04-af04-2f0452070000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1095
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___nishang_script_alert_after_download.yml
+author: splunk (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1095
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Threat Detection"
+    # 
+    #     | `cisco_secure_endpoint_extract_bp_fields`
+    # 
+    #     | where sig_id IN ("20200719101800","20250306001111")
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.guid output=start_guid
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.script:execution.guid output=script_guid
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.cmd_line output=start_command
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.script:execution.cmd_line output=script_command
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.script:execution.user.name output=script_user
+    # 
+    #     | eval stage=if(sig_id="20200719101800","download","shell"),
+    #            process_guid=coalesce(start_guid,script_guid),
+    #            process_command=coalesce(start_command,script_command),
+    #            user=coalesce(user,script_user),
+    #            event_time=tonumber(timestamp)+tonumber(timestamp_nanoseconds)/1000000000
+    # 
+    #     | rex field=process_command "(?i)(?<payload_url>https?://[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+)"
+    # 
+    #     | eval payload_url=lower(payload_url)
+    # 
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(process_guid)
+    #             AND isnotnull(event_time)
+    # 
+    #     | sort 0 endpoint_guid process_guid event_time
+    #     | streamstats last(eval(if(stage="download",event_time,null()))) as download_time
+    #                   last(eval(if(stage="download",payload_url,null()))) as prior_payload_url
+    #                   last(eval(if(stage="download",process_command,null()))) as download_command
+    #       by endpoint_guid process_guid
+    #     | where stage="shell" AND isnotnull(download_time)
+    #             AND isnotnull(prior_payload_url)
+    #             AND event_time>=download_time AND event_time-download_time<=120
+    #     | eval payload_url=prior_payload_url, shell_command=process_command,
+    #            firstTime=download_time, lastTime=event_time,
+    #            user=coalesce(user,"unknown")
+    #     | dedup endpoint_guid
+    # ... [truncated]
+  condition: selection
+level: medium

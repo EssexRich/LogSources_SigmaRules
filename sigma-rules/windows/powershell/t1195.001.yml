@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1195.001
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/windows/execution_suspicious_powershell_from_npm_install.toml
 author: elastic (via IncidentBuddy)
-date: 2026-11-29
+date: 2026-12-06
 tags:
   - attack.t1195.001
 logsource:
@@ -27,7 +27,18 @@ detection:
     #   )
     # 
     # | EVAL cmdline_lower = TO_LOWER(process.command_line)
-    # 
+    # | WHERE NOT (
+    #     TO_LOWER(process.name) == "powershell.exe" AND 
+    #     (
+    #      cmdline_lower LIKE "*gwabwbjageababoag8acwb0adoa*" 
+    #      OR cmdline_lower LIKE "*deamga3ac4amaauadaalgaxadoa*" 
+    #      OR cmdline_lower LIKE "*xabqahiabwbnahiayqbtacaargbpagwa*" 
+    #      OR cmdline_lower LIKE "*$__claudecodescript*" 
+    #      OR cmdline_lower LIKE "*qbjahaalgbhahqababhahmacwbpageabgauagmabwbtac*" 
+    #      OR cmdline_lower LIKE "*eveinspect*" 
+    #      OR cmdline_lower LIKE "*b2ahmaywbvagqazqa6ac8alwbma*"
+    #      )
+    # )
     # | EVAL is_encoded_powershell = CASE(
     #     TO_LOWER(process.name) == "powershell.exe" AND (
     #         cmdline_lower LIKE "* -enc*" OR
@@ -53,21 +64,7 @@ detection:
     #         cmdline_lower LIKE "* irm *" OR
     #         cmdline_lower LIKE "* irm(*" OR
     #         cmdline_lower LIKE "*invoke-expression*" OR
-    #         cmdline_lower LIKE "* iex *" OR
-    #         cmdline_lower LIKE "* iex(*" OR
-    #         cmdline_lower LIKE "*start-bitstransfer*" OR
-    #         cmdline_lower LIKE "*bitstransfer*"
-    #      ), true, false
-    #   )
-    # 
-    # | EVAL is_susp_powershell = CASE(is_encoded_powershell OR is_download_cradle, true, false)
-    # 
-    # | WHERE process.Ext.ancestry IS NOT NULL AND (is_susp_powershell OR is_pkg_install)
-    # 
-    # // Capture entity_ids for package install parent processes
-    # | EVAL all_entity_id = CASE(is_pkg_install, process.parent.entity_id, "null")
-    # 
-    # // Collect all 
+    #         cmdline_lower LIKE "* iex *" O
     # ... [truncated]
   condition: selection
 level: medium

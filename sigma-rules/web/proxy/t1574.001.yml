@@ -1,0 +1,58 @@
+title: Cisco Secure Endpoint - Public DLL Sideload And Reverse Proxy
+id: 5be6c126-5be6-4be6-abe6-5be6c1260000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1574.001
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_secure_endpoint___public_dll_sideload_and_reverse_proxy.yml
+author: splunk (via IncidentBuddy)
+date: 2026-12-06
+tags:
+  - attack.t1574.001
+logsource:
+  product: web
+  service: proxy
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `cisco_secure_endpoint`
+    #     event_type="Threat Detection"
+    # 
+    #     | `cisco_secure_endpoint_extract_bp_fields`
+    # 
+    #     | where sig_id IN ("20260130115420","20260129222539")
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.parent_guid output=parent_guid
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.cmd_line output=process_command
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{0}.process:start.args{} output=process_args
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{1}.library:load.path output=loaded_dir
+    # 
+    #     | spath path=bp_data.details.matched_activity.events{1}.library:load.name output=loaded_name
+    # 
+    #     | eval stage=if(sig_id="20260130115420","sideload","proxy"),
+    #            loaded_dll=if(stage="sideload",lower(loaded_dir."\\".loaded_name),null()),
+    #            proxy_config=if(stage="proxy",mvindex(process_args,mvfind(process_args,"(?i)^-c$")+1),null()),
+    #            event_time=tonumber(timestamp)+tonumber(timestamp_nanoseconds)/1000000000
+    # 
+    #     | eval observed_path=if(stage="sideload",loaded_dll,proxy_config),
+    #            path_parts=split(lower(observed_path),urldecode("%5C")),
+    #            staging_root=if(mvindex(path_parts,1)="users" AND mvindex(path_parts,2)="public",mvindex(path_parts,3),null())
+    #     | where isnotnull(endpoint_guid)
+    #             AND isnotnull(staging_root)
+    #         AND isnotnull(event_time)
+    # 
+    #     | sort 0 endpoint_guid staging_root event_time
+    #     | streamstats last(eval(if(stage="sideload",event_time,null()))) as sideload_time
+    #                   last(eval(if(stage="sideload",loaded_dll,null()))) as loaded_dll
+    #                   last(eval(if(stage="sideload",process_command,null()))) as helper_command
+    #       by endpoint_guid staging_root
+    #     | where stage="proxy" AND isnotnull(sideload_time)
+    #             AND event_time>=sideload_time AND event_time-sideload_time<=120
+    #     | eval proxy_command=process_command, firstTime=sideload_time,
+    #            lastTime=event_time, user=coalesce(user,"unk
+    # ... [truncated]
+  condition: selection
+level: medium
