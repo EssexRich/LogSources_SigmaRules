@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1074
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/linux/credential_access_ssh_backdoor_log.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1074
 logsource:
@@ -14,7 +14,7 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # file where host.os.type == "linux" and event.type == "creation" and process.name in ("ssh", "sshd") and
+    # file where host.os.type == "linux" and event.type == "creation" and process.name in ("ssh", "sshd", "sshd-session") and
     #   (
     #     (
     #       file.name : (".*", "~*", "*~") and not file.name : (

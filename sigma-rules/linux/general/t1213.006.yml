@@ -1,0 +1,60 @@
+title: Potential Database Collection via Command Line Burst
+id: 661cc0fc-661c-461c-a61c-661cc0fc0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1213.006
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/collection_database_command_line_utility_burst.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-13
+tags:
+  - attack.t1213.006
+logsource:
+  product: linux
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # FROM logs-endpoint.events.process-*
+    # | WHERE KQL("""event.type:start and ((host.os.type:windows and event.action:start) or (host.os.type:(linux or macos) and event.action:exec))""")
+    #     AND host.id IS NOT NULL
+    #     AND process.name IS NOT NULL
+    #     AND process.command_line IS NOT NULL
+    #     AND (process.parent.entity_id IS NOT NULL OR process.parent.pid IS NOT NULL)
+    #     AND NOT (
+    #       process.executable IS NOT NULL
+    #       AND process.parent.executable IS NOT NULL
+    #       AND process.executable LIKE "/opt/gitlab/embedded/bin/*"
+    #       AND process.parent.executable LIKE "/opt/gitlab/embedded/*"
+    #     )
+    # 
+    # // Normalize Windows executable names and correlate children using the stable parent entity ID when available.
+    # | EVAL
+    #     Esql.database_cli = REPLACE(TO_LOWER(process.name), """\.exe$""", ""),
+    #     Esql.parent_process_key = COALESCE(
+    #       process.parent.entity_id,
+    #       CONCAT("pid:", TO_STRING(process.parent.pid))
+    #     )
+    # 
+    # | WHERE Esql.database_cli IN (
+    #   "psql", "mysql", "mariadb", "mysqlsh", "sqlcmd", "sqlplus", "mongosh", "mongo", "redis-cli",
+    #   "valkey-cli", "cqlsh", "sqlite3", "duckdb", "usql", "etcdctl", "influx", "snowsql",
+    #   "cypher-shell", "db2", "hdbsql"
+    # )
+    # | STATS
+    #     Esql.command_count = COUNT(*),
+    #     Esql.command_line_count_distinct = COUNT_DISTINCT(process.command_line),
+    #     Esql.process_command_line_values = VALUES(process.command_line),
+    #     Esql.process_executable_values = VALUES(process.executable),
+    #     Esql.process_parent_name_values = VALUES(process.parent.name),
+    #     Esql.process_parent_pid_values = VALUES(process.parent.pid),
+    #     Esql.process_parent_executable_values = VALUES(process.parent.executable),
+    #     Esql.process_parent_command_line_values = VALUES(process.parent.command_line),
+    #     Esql.process_parent_entity_id_values = VALUES(process.parent.entity_id),
+    #     Esql.host_name_values = VALUES(host.name),
+    #     Esql.user_name_values = VALUES(user.name),
+    #     Esql.first_seen = MIN(@timestamp),
+    #     Esql.last_seen = MAX(@timestamp)
+    #   BY host.id, user.id, Esql.databa
+    # ... [truncated]
+  condition: selection
+level: medium

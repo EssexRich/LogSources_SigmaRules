@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1553.005
 references:
   - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/appxdeployment_server/win_appxdeployment_server_full_trust_package_installation.yml
 author: sigma (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1553.005
 logsource:
@@ -34,6 +34,10 @@ detection:
     #         PackageSourceUri|startswith: 'x-windowsupdate://'
     #     filter_optional_microsoftclient:
     #         PackageFullName|startswith: 'MicrosoftWindows.Client.'
+    #     filter_optional_onedrivesetup:
+    #         PackageFullName|startswith: 'Microsoft.OneDrive'
+    #         PackageSourceUri|startswith: 'file:///C:/Users/'
+    #         PackageSourceUri|contains: '/AppData/Local/Microsoft/OneDrive/'
     #     condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
     # 
   condition: selection

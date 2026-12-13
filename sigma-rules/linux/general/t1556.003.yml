@@ -1,11 +1,11 @@
-title: Pluggable Authentication Module or Configuration Creation
-id: 5eacd9fa-5eac-4eac-aeac-5eacd9fa0000
+title: Pluggable Authentication Module or Configuration Modification
+id: 51105357-5110-4110-a110-511053570000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1556.003
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/linux/persistence_pluggable_authentication_module_creation.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1556.003
 logsource:
@@ -14,13 +14,19 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # file where host.os.type == "linux" and event.action == "creation" and process.executable != null and (
+    # file where host.os.type == "linux" and event.action in ("creation", "rename") and process.executable != null and (
     #   (file.path like (
     #     "/lib/security/*", "/lib64/security/*", "/usr/lib/security/*", "/usr/lib64/security/*",
     #     "/lib/x86_64-linux-gnu/security/*", "/usr/lib/x86_64-linux-gnu/security/*"
     #   ) and file.extension == "so") or
     #   (file.path like "/etc/pam.d/*" and file.extension == null) or
-    #   (file.path like "/etc/security/pam_*" or file.path == "/etc/pam.conf")
+    #   file.path == "/etc/pam.conf" or
+    #   (
+    #     event.action == "creation" and file.name like "pam_*.so" and not file.path like (
+    #       "/lib/security/*", "/lib64/security/*", "/usr/lib/security/*", "/usr/lib64/security/*",
+    #       "/lib/x86_64-linux-gnu/security/*", "/usr/lib/x86_64-linux-gnu/security/*"
+    #     )
+    #   )
     # ) and not (
     #   process.executable in (
     #     "/bin/dpkg", "/usr/bin/dpkg", "/bin/dockerd", "/usr/bin/dockerd", "/usr/sbin/dockerd", "/bin/microdnf",
@@ -34,11 +40,7 @@ detection:
     #     "/usr/lib/systemd/systemd", "/usr/libexec/packagekitd", "/usr/bin/bsdtar", "/sbin/pam-auth-update", "./user/bin/podman",
     #     "/usr/bin/dnf5", "/opt/puppetlabs/puppet/bin/ruby", "/usr/bin/crio", "/sbin/authconfig", "/usr/sbin/yum-cron",
     #     "/sbin/yum-cron", "/usr/local/psa/bin/dnf_install", "/opt/jc/bin/jumpcloud-agent", "./usr/bin/podman",
-    #     "/kaniko/executor", "/opt/kaniko/executor", "/usr/bin/buildah", "/usr/sbin/pam-config",
-    #     "./usr/lib/snapd/snap-update-ns", "/usr/bin/install", "/usr/bin/env"
-    #   ) or
-    #   file.path like (
-    #     "/tmp/snap.rootfs_*/pam_*.so", "/tmp/newroot/lib/*/pam_*.so", "/tmp/newroot/usr/lib64/securi
+    #     "/kaniko/executor", "/opt/kaniko/ex
     # ... [truncated]
   condition: selection
 level: medium

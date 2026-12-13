@@ -1,11 +1,11 @@
-title: Potential Evasion via Windows Filtering Platform
-id: 4128d82c-4128-4128-a128-4128d82c0000
+title: AppLocker Blocked a Security Process
+id: 2bf14a48-2bf1-4bf1-abf1-2bf14a480000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1562
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/windows/defense_evasion_windows_filtering_platform.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/windows/defense_evasion_applocker_blocked_security_process.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1562
 logsource:
@@ -14,26 +14,61 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # sequence by winlog.computer_name with maxspan=1m
-    #  [network where host.os.type == "windows" and
-    #   event.action : ("windows-firewall-packet-block", "windows-firewall-packet-drop") and
-    #   process.name : (
-    #         "bdagent.exe", "bdreinit.exe", "pdscan.exe", "pdiface.exe", "BDSubWiz.exe", "ProductAgentService.exe",
-    #         "ProductAgentUI.exe", "WatchDog.exe", "CarbonBlackClientSetup.exe", "TrGUI.exe", "TracCAPI.exe", "cpmsi_tool.exe",
-    #         "trac.exe", "vna_install64.exe", "vna_utils.exe", "TracSrvWrapper.exe", "vsmon.exe", "p95tray.exe",
-    #         "CybereasonRansomFreeServiceHost.exe", "CrAmTray.exe", "minionhost.exe", "CybereasonSensor.exe", "CylanceUI.exe",
-    #         "CylanceProtectSetup.exe", "cylancesvc.exe", "cyupdate.exe", "elastic-agent.exe", "elastic-endpoint.exe",
-    #         "egui.exe", "minodlogin.exe", "emu-rep.exe", "emu_install.exe", "emu-cci.exe", "emu-gui.exe", "emu-uninstall.exe",
-    #         "ndep.exe", "spike.exe", "ecls.exe", "ecmd.exe", "ecomserver.exe", "eeclnt.exe", "eh64.exe", "EHttpSrv.exe",
-    #         "xagt.exe", "collectoragent.exe", "FSAEConfig.exe", "uninstalldcagent.exe", "rmon.exe", "fccomint.exe",
-    #         "fclanguageselector.exe", "fortifw.exe", "fcreg.exe", "fortitray.exe", "fcappdb.exe", "fcwizard.exe", "submitv.exe",
-    #         "av_task.exe", "fortiwf.exe", "fortiwadbd.exe", "fcauth.exe", "fcdblog.exe", "fcmgr.exe", "fortiwad.exe",
-    #         "fortiproxy.exe", "fortiscand.exe", "fortivpnst.exe", "ipsec.exe", "fcwscd7.exe", "fcasc.exe", "fchelper.exe",
-    #         "forticlient.exe","fcwsc.exe", "FortiClient.exe", "fmon.exe", "FSSOMA.exe", "FCVbltScan.exe", "FortiESNAC.exe",
-    #         "EPCUserAvatar.exe", "FortiAvatar.exe", "FortiClient_Diagnostic_Tool.exe", "FortiSSLVPNdaemon.exe", "avp.exe",
-    #         "FCConfig.exe", "avpsus.exe", "klnagent.exe", "klnsacwsrv.exe", "kl_platf.exe", "stpass.exe", "klnagwds.exe",
-    #         "mbae.exe", "mbae64.exe", "mbae-svc.exe", "mbae-uninstaller.exe", "mbaeLoader32.exe", "mbaeloader64.exe",
-    #         "mbam-dor.exe", "mbamgui.exe", "
-    # ... [truncated]
+    # from logs-windows.applocker_exe_and_dll-* metadata _id, _version, _index
+    # | where event.code == "8004" and file.name is not null
+    # | eval Esql.file_name = to_lower(file.name)
+    # | where Esql.file_name in (
+    #     "elastic-endpoint.exe",
+    #     "elastic-agent.exe",
+    #     "elastic-otel-collector.exe",
+    #     "endpoint-security.exe",
+    #     "msmpeng.exe",
+    #     "mpdefendercoreservice.exe",
+    #     "windefend.exe",
+    #     "mssense.exe",
+    #     "mpcmdrun.exe",
+    #     "csfalconservice.exe",
+    #     "sentinelagent.exe",
+    #     "sentinelservicehost.exe",
+    #     "cbdefense.exe",
+    #     "cbcomms.exe",
+    #     "repmgr.exe",
+    #     "cyserver.exe",
+    #     "cylancesvc.exe",
+    #     "sophoshealth.exe",
+    #     "mcshield.exe",
+    #     "wazuh-agent.exe",
+    #     "sysmon.exe",
+    #     "sysmon64.exe",
+    #     "osqueryd.exe"
+    #   )
+    # | keep
+    #     @timestamp,
+    #     host.name,
+    #     host.id,
+    #     user.name,
+    #     user.id,
+    #     file.name,
+    #     process.pid,
+    #     message,
+    #     event.code,
+    #     event.provider,
+    #     event.dataset,
+    #     data_stream.namespace,
+    #     data_stream.dataset,
+    #     winlog.channel,
+    #     winlog.provider_name,
+    #     winlog.computer_name,
+    #     winlog.user_data.FullFilePath,
+    #     winlog.user_data.FilePath,
+    #     winlog.user_data.PolicyName,
+    #     winlog.user_data.RuleId,
+    #     winlog.user_data.RuleName,
+    #     winlog.user_data.RuleSddl,
+    #     winlog.user_data.TargetProcessId,
+    #     winlog.user_data.TargetUser,
+    #     _id,
+    #     _version,
+    #     _index
   condition: selection
 level: medium

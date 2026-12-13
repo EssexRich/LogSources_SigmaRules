@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1564.008
 references:
   - https://github.com/splunk/security_content/blob/develop/detections/cloud/o365_bec_email_hiding_rule_created.yml
 author: splunk (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1564.008
 logsource:
@@ -16,6 +16,10 @@ detection:
     # Original splunk detection logic
     # -
     #     `o365_management_activity` Workload=Exchange Operation IN ("New-InboxRule", "Set-InboxRule")
+    #     | spath path=Parameters{} output=parameters
+    #     | eval Name=mvmap(parameters, if(spath(parameters, "Name")="Name", spath(parameters, "Value"), null())),
+    #            MarkAsRead=mvmap(parameters, if(spath(parameters, "Name")="MarkAsRead", spath(parameters, "Value"), null())),
+    #            MoveToFolder=mvmap(parameters, if(spath(parameters, "Name")="MoveToFolder", spath(parameters, "Value"), null()))
     #     | stats min(_time) as firstTime, max(_time) as lastTime, values(Operation) as Operation, latest(Name) as Name, latest(MarkAsRead) as MarkAsRead, latest(MoveToFolder) as MoveToFolder by object_id user
     #     | `security_content_ctime(firstTime)`
     #     | `security_content_ctime(lastTime)`

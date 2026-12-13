@@ -1,0 +1,24 @@
+title: Manual Loading of a Chromium Extension on Linux
+id: 2a86aa57-2a86-4a86-aa86-2a86aa570000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1176.001
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/linux/persistence_linux_manual_chromium_extension_loading.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-13
+tags:
+  - attack.t1176.001
+logsource:
+  product: linux
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # process where host.os.type == "linux" and event.type == "start" and event.action == "exec" and
+    # process.name in (
+    #   "brave", "brave-browser", "chrome", "chromium", "chromium-browser", "google-chrome", "google-chrome-stable",
+    #   "microsoft-edge", "microsoft-edge-stable", "msedge", "opera", "opera-beta", "opera-developer", "vivaldi",
+    #   "vivaldi-bin", "vivaldi-stable"
+    # ) and process.args like "--load-extension=*"
+  condition: selection
+level: medium

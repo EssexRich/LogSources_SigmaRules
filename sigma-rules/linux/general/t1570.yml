@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1570
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/linux/lateral_movement_remote_file_creation_world_writeable_dir.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1570
 logsource:
@@ -15,7 +15,7 @@ detection:
   selection:
     # Original elastic detection logic
     # event.category:file and host.os.type:linux and event.action:creation and
-    # process.name:(ftp or rsync or scp or sftp or sftp-server or ssh or sshd or vsftpd) and
+    # process.name:(ftp or rsync or scp or sftp or sftp-server or ssh or sshd or sshd-session or vsftpd) and
     # file.path:((/dev/shm/* or /tmp* or /var/tmp*) and not (/tmp/ansible-tmp-* or /var/tmp/ansible-tmp-*)) and
     # not user.id:0
   condition: selection

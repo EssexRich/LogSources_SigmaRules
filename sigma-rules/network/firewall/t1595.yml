@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1595
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/integrations/cloud_defend/discovery_suspicious_network_tool_launched_inside_a_container.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1595
 logsource:
@@ -16,7 +16,7 @@ detection:
     # Original elastic detection logic
     # process where host.os.type == "linux" and event.type == "start" and event.action == "exec" and (
     #   process.name in (
-    #     "nc.traditional", "nc", "ncat", "netcat", "nmap", "tcpdump", "tshark", "ngrep", "telnet",  "mitmproxy", "socat",
+    #     "nc.traditional", "nc", "ncat", "netcat", "nmap", "tcpdump", "tshark", "ngrep", "telnet",  "mitmproxy", "socat", "socat2",
     #     "zmap", "masscan", "zgrab"
     #   ) or
     #   (
@@ -33,7 +33,7 @@ detection:
     #       "ngrep", "/bin/ngrep", "/usr/bin/ngrep", "/usr/local/bin/ngrep",
     #       "telnet", "/bin/telnet", "/usr/bin/telnet", "/usr/local/bin/telnet",
     #       "mitmproxy", "/bin/mitmproxy", "/usr/bin/mitmproxy", "/usr/local/bin/mitmproxy",
-    #       "socat", "/bin/socat", "/usr/bin/socat", "/usr/local/bin/socat",
+    #       "socat", "socat2", "/bin/socat", "/usr/bin/socat", "/usr/local/bin/socat", "/bin/socat2", "/usr/bin/socat2", "/usr/local/bin/socat2",
     #       "zmap", "/bin/zmap", "/usr/bin/zmap", "/usr/local/bin/zmap",
     #       "masscan", "/bin/masscan", "/usr/bin/masscan", "/usr/local/bin/masscan",
     #       "zgrab", "/bin/zgrab", "/usr/bin/zgrab", "/usr/local/bin/zgrab"
@@ -43,10 +43,7 @@ detection:
     #       "which", "/bin/which", "/usr/bin/which", "/usr/local/bin/which",
     #       "man", "/bin/man", "/usr/bin/man", "/usr/local/bin/man",
     #       "chmod", "/bin/chmod", "/usr/bin/chmod", "/usr/local/bin/chmod",
-    #       "chown", "/bin/chown", "/usr/bin/chown", "/usr/local/bin/chown"
-    #     )
-    #   )
-    # ) and container.id like "
+    #       "chown", "/bin/chown
     # ... [truncated]
   condition: selection
 level: medium

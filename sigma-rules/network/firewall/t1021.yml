@@ -1,11 +1,11 @@
-title: Connection to External Network via Telnet
-id: 7b12d631-7b12-4b12-ab12-7b12d6310000
+title: OpenShell Sandbox Connection to Private Network Address
+id: 415d43e8-415d-415d-a15d-415d43e80000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1021
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/linux/lateral_movement_telnet_network_activity_external.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/openshell/discovery_openshell_sandbox_private_network_connection.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1021
 logsource:
@@ -14,15 +14,25 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # sequence by process.entity_id
-    #   [process where host.os.type == "linux" and event.type == "start" and event.action in ("exec", "start") and process.name == "telnet"]
-    #   [network where host.os.type == "linux" and process.name == "telnet" and not cidrmatch(
-    #      destination.ip, "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.0.0/29",
-    #      "192.0.0.8/32", "192.0.0.9/32", "192.0.0.10/32", "192.0.0.170/32", "192.0.0.171/32", "192.0.2.0/24",
-    #      "192.31.196.0/24", "192.52.193.0/24", "192.168.0.0/16", "192.88.99.0/24", "224.0.0.0/4", "100.64.0.0/10",
-    #      "192.175.48.0/24", "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "240.0.0.0/4", "::1", "FE80::/10",
-    #      "FF00::/8"
-    #     )
-    #   ]
+    # FROM logs-openshell.ocsf-* METADATA _id, _version, _index
+    # | WHERE data_stream.dataset == "openshell.ocsf"
+    #   AND MV_CONTAINS(event.category, "network")
+    #   AND network.direction == "egress"
+    #   AND event.code == "4001"
+    #   AND MV_CONTAINS(event.type, "connection")
+    #   AND event.action IN ("allowed", "denied")
+    #   AND CIDR_MATCH(
+    #     destination.ip,
+    #     "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
+    #     "192.168.0.0/16", "fc00::/7", "fe80::/10", "::1/128"
+    #   )
+    #   AND NOT CIDR_MATCH(
+    #     destination.ip,
+    #     "169.254.169.254/32", "169.254.170.2/32", "169.254.170.23/32",
+    #     "fd00:ec2::254/128", "fd00:ec2::23/128", "198.18.0.0/15"
+    #   )
+    # | KEEP _id, _version, _index, @timestamp, data_stream.namespace, event.action, event.outcome, event.reason,
+    #     event.severity, container.name, container.id, process.name, process.executable, process.command_line,
+    #     process.parent.executable, destination.ip, destination.domain, destination.port, rule.name, message
   condition: selection
 level: medium

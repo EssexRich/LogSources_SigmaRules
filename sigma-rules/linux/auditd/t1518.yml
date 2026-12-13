@@ -1,0 +1,89 @@
+title: Linux Auditd Rapid Host Enumeration
+id: 07b4b21e-07b4-47b4-a7b4-07b4b21e0000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1518
+references:
+  - https://github.com/splunk/security_content/blob/develop/detections/endpoint/linux_auditd_rapid_host_enumeration.yml
+author: splunk (via IncidentBuddy)
+date: 2026-12-13
+tags:
+  - attack.t1518
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    # Original splunk detection logic
+    # -
+    #     `linux_auditd` type=EXECVE
+    # 
+    #     | eval command=replace(a0,"^.*/","")
+    # 
+    #     | where command IN (
+    #         "aa-status",
+    #         "arp",
+    #         "atq",
+    #         "capsh",
+    #         "crontab",
+    #         "df",
+    #         "dmesg",
+    #         "dpkg-query",
+    #         "dpkg",
+    #         "env",
+    #         "find",
+    #         "getcap",
+    #         "getent",
+    #         "getfacl",
+    #         "groups",
+    #         "hostname",
+    #         "hostnamectl",
+    #         "id",
+    #         "ifconfig",
+    #         "ip",
+    #         "iptables",
+    #         "last",
+    #         "lastlog",
+    #         "lsattr",
+    #         "lsb_release",
+    #         "lsblk",
+    #         "lsmod",
+    #         "lsof",
+    #         "modinfo",
+    #         "mount",
+    #         "netstat",
+    #         "printenv",
+    #         "ps",
+    #         "route",
+    #         "rpm",
+    #         "sestatus",
+    #         "showmount",
+    #         "ss",
+    #         "sudo",
+    #         "systemctl",
+    #         "uname",
+    #         "uptime",
+    #         "w",
+    #         "who",
+    #         "whoami"
+    #     )
+    # 
+    #     | eval evt_time=_time
+    # 
+    #     | bin _time span=2m
+    # 
+    #     | rename host as dest
+    # 
+    #     | stats count as exec_count
+    #             dc(command) as distinct_recon_commands
+    #             values(command) as recon_commands
+    #             min(evt_time) as firstTime
+    #             max(evt_time) as lastTime
+    # 
+    #       BY _time dest
+    # 
+    #     | where distinct_recon_commands>=10
+    #     | `security_content_ctime(firstTime)`
+    #     | `security_content_ctime(lastTime)`
+    #     | `linux_auditd_rapid_host_enumeration_filter`
+  condition: selection
+level: medium

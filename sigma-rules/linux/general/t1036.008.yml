@@ -1,11 +1,11 @@
-title: Process Started from Process ID (PID) File
-id: 449110ef-4491-4491-a491-449110ef0000
+title: Shell Script with a Masquerading File Extension
+id: 56ff6b7d-56ff-46ff-a6ff-56ff6b7d0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1036.008
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/linux/execution_process_started_from_process_id_file.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/linux/defense_evasion_shell_script_with_masquerading_file_extension.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1036.008
 logsource:
@@ -14,7 +14,13 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # process where host.os.type == "linux" and event.type == "start" and user.id == "0" and
-    #   process.executable regex~ """/var/run/\w+\.(pid|lock|reboot)"""
+    # process where host.os.type == "linux" and event.type == "start" and event.action == "exec" and
+    # process.name in ("bash", "dash", "ash", "sh", "tcsh", "csh", "zsh", "ksh", "fish", "mksh") and
+    # process.args_count == 2 and
+    # process.args like~ (
+    #   "*.jpg", "*.jpeg", "*.gif", "*.png", "*.bmp", "*.svg",
+    #   "*.mp3", "*.wav", "*.avi", "*.mov", "*.mp4",
+    #   "*.pdf", "*.doc", "*.docx", "*.rtf", "*.xls", "*.xlsx", "*.ppt", "*.pptx"
+    # )
   condition: selection
 level: medium

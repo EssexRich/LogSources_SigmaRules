@@ -1,0 +1,28 @@
+title: Trap Signals Execution
+id: 2c1d9a84-2c1d-4c1d-ac1d-2c1d9a840000
+status: stable
+description: Detection rule for MITRE ATT&CK technique T1546.005
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/privilege_escalation_trap_execution.toml
+author: elastic (via IncidentBuddy)
+date: 2026-12-13
+tags:
+  - attack.t1546.005
+logsource:
+  product: linux
+  service: general
+detection:
+  selection:
+    # Original elastic detection logic
+    # process where host.os.type in ("linux", "macos") and event.type == "start" and
+    # event.action in ("exec", "exec_event", "executed", "process_started") and
+    # (
+    #   (process.name == "trap" and process.args like "SIG*") or
+    #   (
+    #     process.name == "bash" and process.args == "-c" and
+    #     process.args like "*trap*DEBUG*" and process.args like "*BASH_COMMAND*" and
+    #     process.args like ("*>*", "*tee *")
+    #   )
+    # )
+  condition: selection
+level: medium

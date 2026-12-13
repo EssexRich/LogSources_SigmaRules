@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1546.018
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/linux/persistence_pth_file_creation.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1546.018
 logsource:
@@ -16,12 +16,8 @@ detection:
     # Original elastic detection logic
     # file where host.os.type == "linux" and event.action == "creation" and file.extension == "pth" and
     # file.path like (
-    #   "/usr/local/lib/python*/dist-packages/*", 
-    #   "/usr/lib/python*/dist-packages/*",
-    #   "/usr/local/lib/python*/site-packages/*",
-    #   "/usr/lib/python*/site-packages/*",
-    #   "/home/*/.local/lib/python*/site-packages/*",
-    #   "/opt/*/lib/python*/site-packages/*"
+    #   "*/lib*/python*/site-packages/*",
+    #   "*/lib*/python*/dist-packages/*"
     # ) and process.executable != null and not (
     #   process.executable in (
     #     "/usr/bin/restic", "/usr/bin/pacman", "/usr/bin/dockerd",  "/usr/bin/podman", "/usr/bin/pamac-daemon",

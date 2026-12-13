@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1059.004
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/execution_aws_ec2_lolbin_via_ssm.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1059.004
 logsource:
@@ -37,7 +37,7 @@ detection:
     #         "wget",
     #         "openssl",
     #         "nc", "ncat", "netcat",
-    #         "socat",
+    #         "socat", "socat2",
     #         "python", "python3",
     #         "perl",
     #         "php",
@@ -72,9 +72,7 @@ detection:
     # // Identify the SSM shell processes (the _script.sh runners)
     # | EVAL Esql.is_ssm_shell_process =
     #     Esql.is_endpoint_event
-    #     AND process.command_line LIKE "%/document/orchestration/%/awsrunShellScript/%/_script.sh"
-    # 
-    # // LO
+    #     AND process.command_line LIKE "%/document/orchestration/%/awsrunShellScript/%/_script.
     # ... [truncated]
   condition: selection
 level: medium

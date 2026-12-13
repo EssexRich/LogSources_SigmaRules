@@ -1,11 +1,11 @@
-title: Netcat File Transfer or Listener Detected via Defend for Containers
-id: 09aaf706-09aa-49aa-a9aa-09aaf7060000
+title: Potential Reverse Shell Activity via Terminal
+id: 362a47eb-362a-462a-a62a-362a47eb0000
 status: stable
 description: Detection rule for MITRE ATT&CK technique T1095
 references:
-  - https://github.com/elastic/detection-rules/blob/main/rules/integrations/cloud_defend/execution_netcat_listener_established_inside_a_container.toml
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/execution_revershell_via_shell_cmd.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1095
 logsource:
@@ -14,34 +14,45 @@ logsource:
 detection:
   selection:
     # Original elastic detection logic
-    # process where host.os.type == "linux" and event.type == "start" and event.action == "exec" and (
-    #   process.name in ("nc","ncat","netcat","netcat.openbsd","netcat.traditional") or
-    #   (
-    #     /* account for tools that execute utilities as a subprocess, in this case the target utility name will appear as a process arg */
-    #     process.name in ("bash", "dash", "sh", "tcsh", "csh", "zsh", "ksh", "fish", "busybox") and
-    #     process.args in (
-    #       "nc", "/bin/nc", "/usr/bin/nc", "/usr/local/bin/nc",
-    #       "ncat", "/bin/ncat", "/usr/bin/ncat", "/usr/local/bin/ncat",
-    #       "netcat", "/bin/netcat", "/usr/bin/netcat", "/usr/local/bin/netcat",
-    #       "netcat.openbsd", "/bin/netcat.openbsd", "/usr/bin/netcat.openbsd", "/usr/local/bin/netcat.openbsd",
-    #       "netcat.traditional", "/bin/netcat.traditional", "/usr/bin/netcat.traditional", "/usr/local/bin/netcat.traditional"
-    #     ) and 
-    #     /* default exclusion list to not FP on default multi-process commands */
-    #     not process.args in (
-    #       "which", "/bin/which", "/usr/bin/which", "/usr/local/bin/which",
-    #       "man", "/bin/man", "/usr/bin/man", "/usr/local/bin/man",
-    #       "chmod", "/bin/chmod", "/usr/bin/chmod", "/usr/local/bin/chmod",
-    #       "chown", "/bin/chown", "/usr/bin/chown", "/usr/local/bin/chown"
+    # FROM logs-endpoint.events.process-*, auditbeat-* METADATA _index
+    # | WHERE (
+    #       KQL("""event.type:start and event.action:exec""")
+    #       OR (
+    #         _index LIKE "auditbeat-*"
+    #         AND KQL("""event.type:(start or process_started)""")
+    #       )
     #     )
-    #   )
-    # ) and
-    # process.args like~ (
-    #   /* bind shell to specific port or listener */
-    #   "-*l*","-*p*",
-    #   /* reverse shell to command-line interpreter used for command execution */
-    #   "-*e*",
-    #   /* file transfer via stdout/pipe */
-    #   ">","<", "|"
-    # ) and container.id like "*"
+    #     AND host.os.type IN ("linux", "macos")
+    #     AND host.id IS NOT NULL
+    #     AND process.command_line IS NOT NULL
+    #     AND (
+    #       process.command_line LIKE "*/dev/tcp/*"
+    #       OR process.command_line LIKE "*/dev/udp/*"
+    #       OR process.command_line LIKE "*zsh/net/tcp*"
+    #       OR process.command_line LIKE "*ztcp *"
+    #     )
+    #     AND (
+    #       process.command_line LIKE "*&>*"
+    #       OR process.command_line LIKE "*<>*"
+    #       OR process.command_line LIKE "*>&*"
+    #       OR process.command_line LIKE "*<&*"
+    #     )
+    # | GROK process.command_line """(?:&>|<>|>&|<&)\s*["']?(?<Esql.reverse_shell_endpoint>(?:/dev|zsh/net)/(?<Esql.path_transport>tcp|udp)/["']?(?<Esql.path_destination_address>[^/\s"']+)["']?/["']?(?<Esql.path_destination_port>[0-9]{1,5})["']?)(?:["'\s;&|]|$)"""
+    # | GROK process.command_line """(?:^|.*[\s;&|"'])ztcp\s+(?:-[A-Za-z]+\s+)*(?:[0-9]+\s+)?["']?(?<Esql.ztcp_destination_address>[^;"'\s]+)["']?\s+["']?(?<Esql.ztcp_destination_port>[0-9]{1,5})["']?(?:["'\s;&|]|$)"""
+    # | GROK process.command_line """(?:>&|<&|&>|<>)\s*["']?(?<Esql.ztcp_redirect_fd>\$(?:REPLY|\{REPLY\}))["']?(?:[^A-Za-z0-9_}]|$)"""
+    # | EVAL
+    #     Esql.destination_address = COALESCE(Esql.path_destination_address, Esql.ztcp_destination_address),
+    #     Esql.destination_port_string = COALESCE(Esql.path_destination_port, Esql.ztcp_destination_port),
+    #     Esql.network_transport = CASE(
+    #       Esql.path_transport IS NOT NULL, Esql.path_transport,
+    #       Esql.ztcp_destination_address IS NOT NULL, "tcp"
+    #     ),
+    #     Esql.reverse_shell_endpoint = CASE(
+    #       Esql.reverse_shell_endpoint IS NOT NULL, Esql.reverse_shell_endpoint,
+    #       Esql.ztcp_destination_address IS NOT NULL,
+    #         CONCAT("ztcp ", Esql.ztcp_destination_address, " ", Esql.ztcp_destination_port)
+    #     )
+    # | WHERE Esql.path_de
+    # ... [truncated]
   condition: selection
 level: medium

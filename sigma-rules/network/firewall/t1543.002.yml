@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1543.002
 references:
   - https://github.com/elastic/detection-rules/blob/main/rules/linux/persistence_systemd_netcon.toml
 author: elastic (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1543.002
 logsource:
@@ -18,7 +18,7 @@ detection:
     #   [process where host.os.type == "linux" and event.type == "start" and event.action == "exec" and
     #    process.parent.name == "systemd" and (
     #      process.name in (
-    #        "openssl", "nc", "ncat", "netcat", "nc.openbsd", "nc.traditional", "socat", "busybox", "mkfifo",
+    #        "openssl", "nc", "ncat", "netcat", "nc.openbsd", "nc.traditional", "socat", "socat2", "busybox", "mkfifo",
     #        "nohup", "setsid", "xterm", "telnet"
     #      ) or
     #     (process.name : "python*" and process.args : "-c" and process.args : (
@@ -49,8 +49,7 @@ detection:
     #      )
     #    )
     #   ] by process.entity_id
-    #   [network where host.os.type == "linux" and event.action == "connection_attempted" and event.type == "start" and
-    #  
+    #   [network where host.os.type == "linux" and event.action == "connection_attempted" and event.type == "st
     # ... [truncated]
   condition: selection
 level: medium

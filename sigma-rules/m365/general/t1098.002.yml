@@ -5,7 +5,7 @@ description: Detection rule for MITRE ATT&CK technique T1098.002
 references:
   - https://github.com/splunk/security_content/blob/develop/detections/cloud/o365_applicationimpersonation_role_assigned.yml
 author: splunk (via IncidentBuddy)
-date: 2026-12-06
+date: 2026-12-13
 tags:
   - attack.t1098.002
 logsource:
@@ -15,14 +15,16 @@ detection:
   selection:
     # Original splunk detection logic
     # -
-    #     `o365_management_activity` Workload=Exchange Operation="New-ManagementRoleAssignment" Role=ApplicationImpersonation
-    #       | rename User as target_user
-    #       | fillnull
-    #       | stats count min(_time) as firstTime max(_time) as lastTime
-    #         BY signature dest user
-    #            src vendor_account vendor_product
-    #            target_user
-    #       | `security_content_ctime(lastTime)`
-    #       | `o365_applicationimpersonation_role_assigned_filter`
+    #     `o365_management_activity` Workload=Exchange Operation="New-ManagementRoleAssignment"
+    #     | spath path=Parameters{} output=parameters
+    #     | eval Role=mvmap(parameters, if(spath(parameters, "Name")="Role", spath(parameters, "Value"), null())),
+    #            User=mvmap(parameters, if(spath(parameters, "Name")="User", spath(parameters, "Value"), null()))
+    #     | search Role=ApplicationImpersonation
+    #     | rename User as target_user
+    #     | fillnull
+    #     | stats count min(_time) as firstTime max(_time) as lastTime
+    #       BY signature dest user src vendor_account vendor_product target_user
+    #     | `security_content_ctime(lastTime)`
+    #     | `o365_applicationimpersonation_role_assigned_filter`
   condition: selection
 level: medium
